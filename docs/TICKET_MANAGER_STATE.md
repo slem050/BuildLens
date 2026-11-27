@@ -4,26 +4,29 @@
 > history, and `REPO_OVERVIEW.md` + `AGENTS.md` on `origin/cursor/setup-dev-environment-894a`).
 > This file is a concise snapshot, **overwritten every run** and pushed to `main`.
 
-**Last run:** 98 — 2026-10-28 (daily cron) · **Filed:** 0 · **Backlog:** 11 / 15 open (healthy, 4 free)
-**Net change vs run 97:** none. Product code, issues, PRs, context docs all identical; dependency
-audit **held at 8** prod vulns (the run-93 13 → 8 `ts-morph`-chain drop is still holding).
+**Last run:** 99 — 2026-11-27 (daily cron; **~30-day gap** after run 98 on 2026-10-28) · **Filed:** 0 ·
+**Backlog:** 11 / 15 open (healthy, 4 free)
+**Net change vs run 98:** none material. Product code, issues, PRs, context docs all identical;
+dependency audit **held at 8** prod vulns `{crit:1, high:5, mod:2}` (per-package advisory *lists* grew
+under `undici`/`brace-expansion`/`simple-git`, but pkg count + severity breakdown unchanged). Re-verified
+live this run — not copied from run 98.
 
 ## Hard constraints
 - **≤ 15 OPEN issues total**; do **not** create more if we already have open ones (11 open → 4 free).
 - **≤ 2 new work issues/run**; skip the run if the backlog is healthy (don't invent busywork).
 - **Issues only** — never open PRs or change product code. The one allowed write is this docs
-  progress log, committed and **pushed to `main` every run**.
+  progress log, committed and **pushed to `main` every run** (explicit maintainer instruction).
 
-## ⛔ Blocker (unchanged since run 10)
+## ⛔ Blocker (unchanged since run 10; re-verified live run 99)
 There is **no sanctioned GitHub issue-write capability** in this environment:
 - `gh` is **READ-ONLY** — `gh api user` → `403 Resource not accessible by integration`; repo perms
   `{admin, maintain, pull, push, triage} = all false` (repo is public).
-- **No MCP issue-write tool** — only `open_git_pr` (PR-scoped) + `automation_memory` (memory-scoped);
-  `cursor-cloud` is read-only; Linear tools are read-only `subscribe_*` (and `cursor:CreateGoal` is
-  not GitHub). Re-verified run 98 via `GetDynamicTools` pattern scan across all servers.
+- **No MCP issue-write tool** — only `open_git_pr` (PR-scoped) + `automation_memory` (memory-scoped)
+  are writable; `cursor-github`/`cursor-origin`/`cursor-cloud` are read-only; subscription tools are
+  read-only `subscribe_*`. No `create_issue` / `add_issue_comment` / label tool on any server.
 
 → Cannot **create** issues, **comment** (so step-6 `@cursor` handoff is impossible), or **apply labels**.
-Across 98 runs, 0 issues have been filed. Only a **maintainer** (or a comment-scoped token) can act.
+Across 99 runs, 0 issues have been filed. Only a **maintainer** (or a comment-scoped token) can act.
 
 ## Current OPEN backlog (11; all show 0 labels / 0 comments — can't be applied)
 | # | Priority / type | Title |
@@ -54,24 +57,23 @@ Closed: #1, #2, #3 (superseded by #4, #5, #6).
    (eager pool) in `beforeAll` vs a different instance torn down `:15` (the AGENTS.md "worker failed to
    exit" teardown quirk). Wired via `jest.config.js:13` `setupFilesAfterEnv`.
 
-## Product & audit state
-- Product code **frozen at `2e0d7bc`** — no PRs ever; all later commits are docs-only.
-- `npm audit --omit=dev` = **8 vuln pkgs** `{crit:1, high:5, mod:2}` (run 98; held from run 93's drop
-  off a stable 13 across runs 73–92). Still flagged: `simple-git` CRIT (direct, RCE) · `undici`,
-  `@fastify/busboy`, `brace-expansion`, `minimatch`, `picomatch` HIGH · `@actions/github` (direct),
-  `@actions/http-client` MOD. **Cleared** (advisory-level, lock unchanged): the `ts-morph` chain —
-  `ts-morph`, `@ts-morph/common`, `fast-glob`, `micromatch`, `braces`. **All remaining 8 covered by #7**
-  → not a new ticket. The `ts-morph` bump reverts to a *cosmetic* dep-currency item (no longer security).
+## Product & audit state (re-verified run 99)
+- Product code **frozen at `2e0d7bc`** — empty diff for `src`/`package.json`/`package-lock.json`/
+  `action.yml`/`jest.config.js`/`tsconfig.json`/`.github`/`scripts`/`docker-compose*.yml`. No PRs ever.
+- `npm audit --omit=dev` = **8 vuln pkgs** `{crit:1, high:5, mod:2}` (held from run 93's 13→8 `ts-morph`-chain
+  drop). Flagged: `simple-git` CRIT (direct, RCE) · `undici`, `@fastify/busboy`, `brace-expansion`,
+  `minimatch`, `picomatch` HIGH · `@actions/github` (direct), `@actions/http-client` MOD. **All 8 covered
+  by #7** → not a new ticket. The `ts-morph` bump remains a *cosmetic* dep-currency item (no longer security).
 - `engines` still **undefined** + no `.nvmrc` (= #8); CI tests only Node 20 / `postgres:15`; `ci.yml`
   and `test.yml` duplicated; `lint` script is a stub (= #8/#9).
 
-## Known doc staleness (note each run)
-- `REPO_OVERVIEW.md` + `AGENTS.md` exist only on `origin/cursor/setup-dev-environment-894a`, **not on
-  `main`** (= unmerged #12).
+## Known doc staleness (note each run; re-verified run 99)
+- `REPO_OVERVIEW.md` (`edae72b`) + `AGENTS.md` (`b4c8b5e`) exist only on
+  `origin/cursor/setup-dev-environment-894a`, **not on `main`** (= unmerged #12).
 - `REPO_OVERVIEW.md` §7 lists `coverage/parser.ts#parseTestNames` as dead, but it **is used**
   (`commands/learn.ts:69` → `coverage/parser.ts:124`). Only `extractFunctionMappings`
   (`coverage/parser.ts:57`, 0 callers) is truly dead.
 
 ## Environment caveats (cron VM)
-- No PostgreSQL and no Docker here → a real DB-backed `learn → select` E2E repro is **not runnable** in
-  this VM; `node_modules` is absent each run. The npm registry **is** reachable, so `npm audit` is cheap.
+- `node_modules` is absent each run; did not provision a DB for a live `learn → select` E2E this run
+  (consistent with prior runs). The npm registry **is** reachable, so `npm audit` is cheap.

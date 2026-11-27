@@ -5560,3 +5560,47 @@ keep progress md under `docs/`, push to `main` every run, read at start). Identi
   #13 — plus applying the intended labels atop each issue body.
 - **Open tickets: 11** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14) — cap 15, **4 slots
   free**. Unchanged from runs 7–97. Three fully-spec'd ready-to-file candidates remain queued (2× P1, 1× P2).
+
+### 2026-11-27 (run 99 — 20:04 UTC cron)
+- **Filed 0** — backlog healthy (11/15 open, 4 slots free); no net-new *ticketable* grounded candidate;
+  `gh` read-only so no issue could be created/commented/labeled regardless. Cron daily, but **~30-day gap**
+  after run 98 (2026-10-28) — automation appears to have been paused/idle in between.
+- **Live re-verification (not copied from run 98):** `gh issue list` → **11 open** (#4, #5, #6 tracking, #7,
+  #8, #9, #10, #11, #12, #13, #14, all 0 comments / 0 labels), **3 closed** #1–#3; `gh pr list --state all`
+  → `[]` (**no PRs ever**); `origin/main` HEAD `550882a` (run-98 docs commit); product code **frozen at
+  `2e0d7bc`** (empty diff vs `src`/`package.json`/`package-lock.json`/`action.yml`/`jest.config.js`/
+  `tsconfig.json`/`.github`/`scripts`/`docker-compose*.yml`). This run's branch
+  `cursor/buildlens-issue-management-36da`.
+- **Audit prod HELD at 8** `{crit:1, high:5, mod:2}` — identical 8 pkgs to runs 93–98 (`simple-git`
+  crit/DIRECT RCE; `@fastify/busboy`, `brace-expansion`, `minimatch`, `picomatch`, `undici` high;
+  `@actions/github` mod/DIRECT, `@actions/http-client` mod). Per-package advisory *lists* have grown since
+  run 98 (more CVEs now enumerated under `undici`, `brace-expansion`, `simple-git`), but the **package count
+  and severity breakdown are unchanged** — lock frozen at `2e0d7bc`. All 8 **covered by #7** → **NOT a new
+  ticket**; cannot comment (gh read-only). `ts-morph` bump stays *cosmetic* dep-currency.
+  `engines` still undefined + no `.nvmrc` (verified via `grep engines package.json` + `ls .nvmrc`) = #8/#9.
+- **Always-load context re-read in full this run** via `git show origin/cursor/setup-dev-environment-894a`:
+  `REPO_OVERVIEW.md` (`edae72b`) + `AGENTS.md` (`b4c8b5e`), both still only on the setup branch, **not on
+  `main`** (`git ls-tree origin/main` has neither blob = #12 unmerged). REPO_OVERVIEW §7 staleness
+  **re-confirmed by direct grep**: it lists `coverage/parser.ts#parseTestNames` as dead, but it is USED
+  (`commands/learn.ts:69` → `coverage/parser.ts:124`; also `jest-runner.ts:103 parseTestNamesFromJson`
+  alongside); only `extractFunctionMappings` (`coverage/parser.ts:57`, 0 callers in `src/`) is truly dead.
+- **Re-grounded core anchors via direct full reads** (`select.ts`, `coverage/parser.ts`; product diff vs
+  `2e0d7bc` empty): #4 — `select.ts` `execute(): Promise<void>:29` + fallback-to-all `:43/:45` (no changed
+  files), `:162/:165` (no impacted tests), `:199/:202` (catch) + `runAllTests():208` + exact-tuple
+  `getFunction:126` + file-level broadening `getFunctionsByFilePaths:141`; root cause in
+  `coverage/parser.ts` `normalizePath:160` = `path.normalize().replace(/^\.\//,'')` (no relativize) so
+  `:89` stores the absolute coverage path, while `select` queries repo-relative → lookup misses → full
+  fallback. Working-tree gap (`diff-analyzer.ts:101-118`), prune/stats gap (`cli.ts` learn:36/select:67/
+  init:101), and `__tests__/setup.ts:5` vs `:15` pool leak (via `jest.config.js:13`) all still as queued.
+- **`gh` READ-ONLY re-verified live:** `gh api user` → 403 "Resource not accessible by integration"; repo
+  perms `{admin:false, maintain:false, push:false, pull:false, triage:false}` (`visibility: public`). No
+  GitHub issue-write tool on any MCP server (only `open_git_pr` PR-scoped + `automation_memory`
+  memory-scoped writable; `cursor-github`/`cursor-origin`/`cursor-cloud`/`subscribe_*` read-only). Did
+  **not** attempt any issue write, and did **not** open a PR (issues-only mandate).
+- **Bottleneck unchanged after 98 runs:** no `@cursor` handoff dispatchable by the bot; **no PRs exist** —
+  product code has never changed. Highest-leverage action remains a **maintainer (or comment-scoped token)**
+  commenting `@cursor please implement this issue.` on **#4 first**, then #14 → #5, #7 → #8, #9/#10,
+  #11 [after #10] / #12, then the queued working-tree + prune/stats + `setup.ts` pool-leak tickets, then
+  #13 — plus applying the intended labels atop each issue body.
+- **Open tickets: 11** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14) — cap 15, **4 slots
+  free**. Unchanged from runs 7–98. Three fully-spec'd ready-to-file candidates remain queued (2× P1, 1× P2).
