@@ -4,11 +4,11 @@
 > history, and `REPO_OVERVIEW.md` + `AGENTS.md` on `origin/cursor/setup-dev-environment-894a`).
 > This file is a concise snapshot, **overwritten every run** and pushed to `main`.
 
-**Last run:** 103 — 2026-12-01 (daily cron; 1-day gap after run 102 on 2026-11-30) · **Filed:** 0 ·
+**Last run:** 104 — 2026-12-02 (daily cron; 1-day gap after run 103 on 2026-12-01) · **Filed:** 0 ·
 **Backlog:** 11 / 15 open (healthy, 4 free)
-**Net change vs run 102:** none material. Product code, issues, PRs, context docs all identical;
+**Net change vs run 103:** none material. Product code, issues, PRs, context docs all identical;
 dependency audit **held at 8** prod vulns `{crit:1, high:5, mod:2}` (same 8 packages / severity
-breakdown as runs 93–102). Re-verified live this run — not copied from the previous run.
+breakdown as runs 93–103). Re-verified live this run — not copied from the previous run.
 
 ## Hard constraints
 - **≤ 15 OPEN issues total**; do **not** create more if we already have open ones (11 open → 4 free).
@@ -16,7 +16,7 @@ breakdown as runs 93–102). Re-verified live this run — not copied from the p
 - **Issues only** — never open PRs or change product code. The one allowed write is this docs
   progress log, committed and **pushed to `main` every run** (explicit maintainer instruction).
 
-## ⛔ Blocker (unchanged since run 10; re-verified live run 103)
+## ⛔ Blocker (unchanged since run 10; re-verified live run 104)
 There is **no sanctioned GitHub issue-write capability** in this environment:
 - `gh` is **READ-ONLY** — `gh api user` → `403 Resource not accessible by integration`; repo perms
   `{admin, maintain, pull, push, triage} = all false` (repo is public).
@@ -25,7 +25,7 @@ There is **no sanctioned GitHub issue-write capability** in this environment:
   read-only `subscribe_*`. No `create_issue` / `add_issue_comment` / label tool on any server.
 
 → Cannot **create** issues, **comment** (so step-6 `@cursor` handoff is impossible), or **apply labels**.
-Across 103 runs, 0 issues have been filed. Only a **maintainer** (or a comment-scoped token) can act.
+Across 104 runs, 0 issues have been filed. Only a **maintainer** (or a comment-scoped token) can act.
 
 ## Current OPEN backlog (11; all show 0 labels / 0 comments — can't be applied)
 | # | Priority / type | Title |
@@ -56,7 +56,7 @@ Closed: #1, #2, #3 (superseded by #4, #5, #6).
    (eager pool) in `beforeAll` vs a different instance torn down `:15` (the AGENTS.md "worker failed to
    exit" teardown quirk). Wired via `jest.config.js:13` `setupFilesAfterEnv`.
 
-## Product & audit state (re-verified run 103)
+## Product & audit state (re-verified run 104)
 - Product code **frozen at `2e0d7bc`** — empty diff for `src`/`package.json`/`package-lock.json`/
   `action.yml`/`jest.config.js`/`tsconfig.json`/`.github`/`scripts`/`docker-compose*.yml`/`schema.sql`. No PRs ever.
 - `npm audit --omit=dev` = **8 vuln pkgs** `{crit:1, high:5, mod:2}` (held from run 93's 13→8 `ts-morph`-chain
@@ -66,7 +66,7 @@ Closed: #1, #2, #3 (superseded by #4, #5, #6).
 - `engines` still **undefined** + no `.nvmrc` (= #8); CI tests only Node 20 / `postgres:15`; `ci.yml`
   and `test.yml` duplicated; `lint` script is a stub (= #8/#9).
 
-## Known doc staleness (note each run; re-verified run 103)
+## Known doc staleness (note each run; re-verified run 104)
 - `REPO_OVERVIEW.md` (`edae72b`) + `AGENTS.md` (`b4c8b5e`) exist only on
   `origin/cursor/setup-dev-environment-894a` (tip `2f4cd23`), **not on `main`** (= unmerged #12).
 - `REPO_OVERVIEW.md` §7 lists `coverage/parser.ts#parseTestNames` as dead, but it **is used**
