@@ -5830,3 +5830,60 @@ keep progress md under `docs/`, push to `main` every run, read at start). Identi
   #13 — plus applying the intended labels atop each issue body.
 - **Open tickets: 11** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14) — cap 15, **4 slots
   free**. Unchanged from runs 7–103. Three fully-spec'd ready-to-file candidates remain queued (2× P1, 1× P2).
+
+### 2026-12-03 (run 105 — 20:04 UTC cron)
+- **Filed 0** — backlog healthy (11/15 open, 4 slots free); no net-new *ticketable* grounded candidate;
+  `gh` read-only so nothing could be created/commented/labeled regardless. Daily cron (1-day gap after run
+  104 on 2026-12-02). 105 runs; still 0 issues filed across all of them.
+- **Live re-verification (not copied from run 104):** `gh issue list --state open/closed --json
+  number,title,labels,comments` → **11 open** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14, all
+  0 comments / 0 labels), **3 closed** #1–#3; `gh pr list --state open` → `[]` (**no PRs ever**); `origin/main`
+  HEAD `4b75ac3` (run-104 docs commit) == this run's start branch
+  `cursor/bc-eddb8024-cda2-4ad0-83be-738031b384a9-0150` (`git rev-parse HEAD` == `origin/main`, 0/0);
+  product code **frozen at `2e0d7bc`** (empty `git diff --stat 2e0d7bc` vs `src`/`package.json`/
+  `package-lock.json`/`action.yml`/`jest.config.js`/`tsconfig.json`/`.github`/`scripts`/`docker-compose*.yml`/
+  `src/db/schema.sql`).
+- **Audit prod HELD at 8** `{crit:1, high:5, mod:2}` — identical 8 pkgs to runs 93–104 via
+  `npm audit --omit=dev --package-lock-only --json` (`simple-git` crit/DIRECT RCE; `@fastify/busboy`,
+  `brace-expansion`, `minimatch`, `picomatch`, `undici` high; `@actions/github` mod/DIRECT,
+  `@actions/http-client` mod). Lock frozen at `2e0d7bc`. All 8 **covered by #7** → **NOT a new ticket**;
+  cannot comment (gh read-only). `ts-morph` bump stays *cosmetic* dep-currency. `engines` still undefined
+  (`package.json` has no `engines` key) + no `.nvmrc` = #8/#9.
+- **Runtime-drift datapoint for #8 (new this run):** cron VM is on **Node v22.23.5 / npm 10.9.9**
+  (`node --version` / `npm --version`), while CI pins Node 20 and `package.json` declares no `engines` —
+  three unenforced runtime truths. Additional evidence for existing #8, **not** a new ticket.
+- **Core anchors re-grounded by FULL file reads this run** (not grep; product diff vs `2e0d7bc` empty):
+  #4 — `select.ts` `execute(): Promise<void>:29`; exact-match lookup `getFunction(filePath,name,start,end):126`
+  (SQL `GET_FUNCTION` 4-field match `queries.ts:67`); file-level broadening `getFunctionsByFilePaths:141`
+  (`GET_FUNCTIONS_BY_FILE_PATHS` `queries.ts:75`); fallback-to-all `runAllTests()` `:45/:165/:202` (def `:208`);
+  root cause `coverage/parser.ts normalizePath:160` strips only `./` (no repo-root relativize) so `learn`
+  stores the **coverage JSON path** (often absolute) + `decl.end.line` while `select` queries ts-morph
+  **git-relative** paths + whole-body `getEndLineNumber()` and `ClassName.method` names → every identity field
+  can differ → lookup misses → full fallback. #14 — `learn.ts` nested `for testFile:112 → for every covered
+  file in merged coverage:115 → for covered fn:131 → for test:145 → createLink:151` = full cross-product
+  (every test ↔ every covered fn); dead `testBaseName:113`. Working-tree gap — `diff-analyzer.ts getCurrentRef:101`
+  (`GITHUB_SHA`/`--abbrev-ref HEAD`/`HEAD`) + `diffSummary([baseRef,currentRef]):39` = committed-only.
+  Prune/stats gap — `cli.ts` registers only learn/select/init. Pool leak — `src/__tests__/setup.ts:5` vs `:15`.
+- **House-standard exemplars re-confirmed present/accurate:** `DatabaseAdapter` interface `db/interface.ts`;
+  centralized + fully parameterized SQL in `SqlQueries` `db/queries.ts` (all `$1/$2…`, `ANY($1::text[])`/
+  `ANY($1::int[])` — no string-concatenated SQL anywhere); `Repository` over the adapter `db/repository.ts`;
+  typed command classes `commands/learn.ts`/`commands/select.ts`. #10 anchors: `file_path VARCHAR(1000)` +
+  `function_name`/`test_name VARCHAR(500)` truncation risk (`schema.sql`/`queries.ts`); ad-hoc
+  `CREATE TABLE IF NOT EXISTS` (no versioned migrations).
+- **Always-load context:** `REPO_OVERVIEW.md` + `AGENTS.md` **do not exist on `main`** (Read → File not found;
+  they live only on `origin/cursor/setup-dev-environment-894a`, `edae72b`/`b4c8b5e`) = #12 unmerged — the
+  mandated read-first files are unreadable on `main`, a real discrepancy, already ticketed. §7
+  `parseTestNames`-dead staleness re-confirmed (USED `learn.ts:69`; only `extractFunctionMappings` dead).
+- **`gh` READ-ONLY re-verified live:** `gh api user` → 403 "Resource not accessible by integration"; repo
+  perms `{admin:false, maintain:false, push:false, pull:false, triage:false}` (`private:false`). No GitHub
+  issue-write tool on any MCP server (`GetDynamicTools` pattern `issue|create.*comment|add.*comment|label`
+  across all servers → only read-only `cursor-github` get/list/search + read-only `subscribe_*` + non-GitHub
+  `cursor:TodoWrite`/`cursor-cloud`; only `open_git_pr` PR-scoped + `automation_memory` memory-scoped are
+  writable). Did **not** attempt any issue write, and did **not** open a PR (issues-only mandate).
+- **Bottleneck unchanged after 105 runs:** no `@cursor` handoff dispatchable by the bot; **no PRs exist** —
+  product code has never changed. Highest-leverage action remains a **maintainer (or comment-scoped token)**
+  commenting `@cursor please implement this issue.` on **#4 first**, then #14 → #5, #7 → #8, #9/#10,
+  #11 [after #10] / #12, then the queued working-tree + prune/stats + `setup.ts` pool-leak tickets, then
+  #13 — plus applying the intended labels atop each issue body.
+- **Open tickets: 11** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14) — cap 15, **4 slots
+  free**. Unchanged from runs 7–104. Three fully-spec'd ready-to-file candidates remain queued (2× P1, 1× P2).

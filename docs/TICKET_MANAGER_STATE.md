@@ -4,11 +4,13 @@
 > history, and `REPO_OVERVIEW.md` + `AGENTS.md` on `origin/cursor/setup-dev-environment-894a`).
 > This file is a concise snapshot, **overwritten every run** and pushed to `main`.
 
-**Last run:** 104 — 2026-12-02 (daily cron; 1-day gap after run 103 on 2026-12-01) · **Filed:** 0 ·
+**Last run:** 105 — 2026-12-03 (daily cron; 1-day gap after run 104 on 2026-12-02) · **Filed:** 0 ·
 **Backlog:** 11 / 15 open (healthy, 4 free)
-**Net change vs run 103:** none material. Product code, issues, PRs, context docs all identical;
+**Net change vs run 104:** none material. Product code, issues, PRs, context docs all identical;
 dependency audit **held at 8** prod vulns `{crit:1, high:5, mod:2}` (same 8 packages / severity
-breakdown as runs 93–103). Re-verified live this run — not copied from the previous run.
+breakdown as runs 93–104). Re-verified live this run — core anchors re-grounded by **full file reads**
+(not just grep): `select.ts`, `coverage/parser.ts`, `learn.ts`, `diff-analyzer.ts`, `function-parser.ts`,
+`repository.ts`, `queries.ts`, `schema.sql`, `interface.ts`, `package.json`.
 
 ## Hard constraints
 - **≤ 15 OPEN issues total**; do **not** create more if we already have open ones (11 open → 4 free).
@@ -16,7 +18,7 @@ breakdown as runs 93–103). Re-verified live this run — not copied from the p
 - **Issues only** — never open PRs or change product code. The one allowed write is this docs
   progress log, committed and **pushed to `main` every run** (explicit maintainer instruction).
 
-## ⛔ Blocker (unchanged since run 10; re-verified live run 104)
+## ⛔ Blocker (unchanged since run 10; re-verified live run 105)
 There is **no sanctioned GitHub issue-write capability** in this environment:
 - `gh` is **READ-ONLY** — `gh api user` → `403 Resource not accessible by integration`; repo perms
   `{admin, maintain, pull, push, triage} = all false` (repo is public).
@@ -25,7 +27,7 @@ There is **no sanctioned GitHub issue-write capability** in this environment:
   read-only `subscribe_*`. No `create_issue` / `add_issue_comment` / label tool on any server.
 
 → Cannot **create** issues, **comment** (so step-6 `@cursor` handoff is impossible), or **apply labels**.
-Across 104 runs, 0 issues have been filed. Only a **maintainer** (or a comment-scoped token) can act.
+Across 105 runs, 0 issues have been filed. Only a **maintainer** (or a comment-scoped token) can act.
 
 ## Current OPEN backlog (11; all show 0 labels / 0 comments — can't be applied)
 | # | Priority / type | Title |
@@ -49,14 +51,15 @@ Closed: #1, #2, #3 (superseded by #4, #5, #6).
 
 ## Queued ready-to-file specs (can't file — no write path; full specs in the LOG)
 1. **[P1]** `select` ignores the working tree (committed diff only) — `git/diff-analyzer.ts:101`
-   `getCurrentRef()` resolves only `GITHUB_SHA` / `--abbrev-ref HEAD` / `HEAD`; breaks README local-dev flow.
+   `getCurrentRef()` resolves only `GITHUB_SHA` / `--abbrev-ref HEAD` / `HEAD`, and `getChangedFiles`
+   diffs `[baseRef, currentRef]` (`:39`) — committed changes only; breaks README local-dev flow.
 2. **[P1]** no `prune`/`stats`/cleanup CLI command — `cli.ts` registers only `learn`/`select`/`init`;
    `functions` rows accumulate by `commit_hash` with no cleanup.
 3. **[P2]** leaked test-DB pool in global Jest setup — `src/__tests__/setup.ts:5` opens a `TestDatabase`
    (eager pool) in `beforeAll` vs a different instance torn down `:15` (the AGENTS.md "worker failed to
    exit" teardown quirk). Wired via `jest.config.js:13` `setupFilesAfterEnv`.
 
-## Product & audit state (re-verified run 104)
+## Product & audit state (re-verified run 105)
 - Product code **frozen at `2e0d7bc`** — empty diff for `src`/`package.json`/`package-lock.json`/
   `action.yml`/`jest.config.js`/`tsconfig.json`/`.github`/`scripts`/`docker-compose*.yml`/`schema.sql`. No PRs ever.
 - `npm audit --omit=dev` = **8 vuln pkgs** `{crit:1, high:5, mod:2}` (held from run 93's 13→8 `ts-morph`-chain
@@ -64,11 +67,14 @@ Closed: #1, #2, #3 (superseded by #4, #5, #6).
   `minimatch`, `picomatch` HIGH · `@actions/github` (direct), `@actions/http-client` MOD. **All 8 covered
   by #7** → not a new ticket. The `ts-morph` bump remains a *cosmetic* dep-currency item (no longer security).
 - `engines` still **undefined** + no `.nvmrc` (= #8); CI tests only Node 20 / `postgres:15`; `ci.yml`
-  and `test.yml` duplicated; `lint` script is a stub (= #8/#9).
+  and `test.yml` duplicated; `lint` script is the stub `echo 'No linter configured yet'` (= #8/#9).
+- **Runtime drift datapoint for #8:** this cron VM runs **Node v22.23.5 / npm 10.9.9**, while CI pins Node 20
+  and `package.json` has no `engines` floor/ceiling — three different runtime truths, none enforced.
 
-## Known doc staleness (note each run; re-verified run 104)
+## Known doc staleness (note each run; re-verified run 105)
 - `REPO_OVERVIEW.md` (`edae72b`) + `AGENTS.md` (`b4c8b5e`) exist only on
   `origin/cursor/setup-dev-environment-894a` (tip `2f4cd23`), **not on `main`** (= unmerged #12).
+  The always-load-context step therefore has no file to read on `main` — a real discrepancy, already ticketed.
 - `REPO_OVERVIEW.md` §7 lists `coverage/parser.ts#parseTestNames` as dead, but it **is used**
   (`commands/learn.ts:69` → `coverage/parser.ts:124`). Only `extractFunctionMappings`
   (`coverage/parser.ts:57`, 0 callers) is truly dead.
