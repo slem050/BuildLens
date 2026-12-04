@@ -4,13 +4,12 @@
 > history, and `REPO_OVERVIEW.md` + `AGENTS.md` on `origin/cursor/setup-dev-environment-894a`).
 > This file is a concise snapshot, **overwritten every run** and pushed to `main`.
 
-**Last run:** 105 — 2026-12-03 (daily cron; 1-day gap after run 104 on 2026-12-02) · **Filed:** 0 ·
+**Last run:** 106 — 2026-12-04 (daily cron; 1-day gap after run 105 on 2026-12-03) · **Filed:** 0 ·
 **Backlog:** 11 / 15 open (healthy, 4 free)
-**Net change vs run 104:** none material. Product code, issues, PRs, context docs all identical;
+**Net change vs run 105:** none material. Product code, issues, PRs, context docs all identical;
 dependency audit **held at 8** prod vulns `{crit:1, high:5, mod:2}` (same 8 packages / severity
-breakdown as runs 93–104). Re-verified live this run — core anchors re-grounded by **full file reads**
-(not just grep): `select.ts`, `coverage/parser.ts`, `learn.ts`, `diff-analyzer.ts`, `function-parser.ts`,
-`repository.ts`, `queries.ts`, `schema.sql`, `interface.ts`, `package.json`.
+breakdown as runs 93–105). Re-verified live this run via `cursor-github list_issues` (state=all),
+`npm audit`, `git diff`, and **full reads** of `select.ts` + `coverage/parser.ts` (core-promise anchors).
 
 ## Hard constraints
 - **≤ 15 OPEN issues total**; do **not** create more if we already have open ones (11 open → 4 free).
@@ -18,16 +17,18 @@ breakdown as runs 93–104). Re-verified live this run — core anchors re-groun
 - **Issues only** — never open PRs or change product code. The one allowed write is this docs
   progress log, committed and **pushed to `main` every run** (explicit maintainer instruction).
 
-## ⛔ Blocker (unchanged since run 10; re-verified live run 105)
+## ⛔ Blocker (unchanged since run 10; re-verified live run 106)
 There is **no sanctioned GitHub issue-write capability** in this environment:
-- `gh` is **READ-ONLY** — `gh api user` → `403 Resource not accessible by integration`; repo perms
-  `{admin, maintain, pull, push, triage} = all false` (repo is public).
+- `gh` is **READ-ONLY** — `gh api user` → `403 Resource not accessible by integration` (token is a
+  `ghs_…` GitHub-App account `cursor`); prior runs confirmed repo perms `{admin, maintain, pull, push,
+  triage} = all false` (repo is public).
 - **No MCP issue-write tool** — only `open_git_pr` (PR-scoped) + `automation_memory` (memory-scoped)
   are writable; `cursor-github`/`cursor-origin`/`cursor-cloud` are read-only; subscription tools are
   read-only `subscribe_*`. No `create_issue` / `add_issue_comment` / label tool on any server.
 
 → Cannot **create** issues, **comment** (so step-6 `@cursor` handoff is impossible), or **apply labels**.
-Across 105 runs, 0 issues have been filed. Only a **maintainer** (or a comment-scoped token) can act.
+Across 106 runs, 0 issues have been filed. Only a **maintainer** (or a comment-scoped token) can act.
+Live proof this run: all 11 open issues still show `labels=0` / `comments=0`.
 
 ## Current OPEN backlog (11; all show 0 labels / 0 comments — can't be applied)
 | # | Priority / type | Title |
@@ -59,19 +60,19 @@ Closed: #1, #2, #3 (superseded by #4, #5, #6).
    (eager pool) in `beforeAll` vs a different instance torn down `:15` (the AGENTS.md "worker failed to
    exit" teardown quirk). Wired via `jest.config.js:13` `setupFilesAfterEnv`.
 
-## Product & audit state (re-verified run 105)
+## Product & audit state (re-verified run 106)
 - Product code **frozen at `2e0d7bc`** — empty diff for `src`/`package.json`/`package-lock.json`/
   `action.yml`/`jest.config.js`/`tsconfig.json`/`.github`/`scripts`/`docker-compose*.yml`/`schema.sql`. No PRs ever.
-- `npm audit --omit=dev` = **8 vuln pkgs** `{crit:1, high:5, mod:2}` (held from run 93's 13→8 `ts-morph`-chain
-  drop). Flagged: `simple-git` CRIT (direct, RCE) · `undici`, `@fastify/busboy`, `brace-expansion`,
-  `minimatch`, `picomatch` HIGH · `@actions/github` (direct), `@actions/http-client` MOD. **All 8 covered
-  by #7** → not a new ticket. The `ts-morph` bump remains a *cosmetic* dep-currency item (no longer security).
+- `npm audit --omit=dev --package-lock-only` = **8 vuln pkgs** `{crit:1, high:5, mod:2}` (held from run 93's
+  13→8 `ts-morph`-chain drop). Flagged: `simple-git` CRIT (direct, RCE) · `undici`, `@fastify/busboy`,
+  `brace-expansion`, `minimatch`, `picomatch` HIGH · `@actions/github` (direct), `@actions/http-client` MOD.
+  **All 8 covered by #7** → not a new ticket. The `ts-morph` bump remains a *cosmetic* dep-currency item.
 - `engines` still **undefined** + no `.nvmrc` (= #8); CI tests only Node 20 / `postgres:15`; `ci.yml`
   and `test.yml` duplicated; `lint` script is the stub `echo 'No linter configured yet'` (= #8/#9).
 - **Runtime drift datapoint for #8:** this cron VM runs **Node v22.23.5 / npm 10.9.9**, while CI pins Node 20
   and `package.json` has no `engines` floor/ceiling — three different runtime truths, none enforced.
 
-## Known doc staleness (note each run; re-verified run 105)
+## Known doc staleness (note each run; re-verified run 106)
 - `REPO_OVERVIEW.md` (`edae72b`) + `AGENTS.md` (`b4c8b5e`) exist only on
   `origin/cursor/setup-dev-environment-894a` (tip `2f4cd23`), **not on `main`** (= unmerged #12).
   The always-load-context step therefore has no file to read on `main` — a real discrepancy, already ticketed.
@@ -79,7 +80,15 @@ Closed: #1, #2, #3 (superseded by #4, #5, #6).
   (`commands/learn.ts:69` → `coverage/parser.ts:124`). Only `extractFunctionMappings`
   (`coverage/parser.ts:57`, 0 callers) is truly dead.
 
+## Core-promise grounding (re-read in full run 106; code frozen `2e0d7bc`)
+- `select.ts` — `execute(): Promise<void>:29` (grounds #13 void return); exact per-fn lookup
+  `getFunction:126`; **file-level broadening** `getFunctionsByFilePaths:141` adds every stored fn of each
+  changed file on top of per-fn matches; fallback-to-all `runAllTests()` at `:45/:165/:202` (def `:208`),
+  plus the `catch` at `:198-203`. Root cause in `coverage/parser.ts normalizePath:160` — strips only
+  leading `./`, **never relativizes** absolute Istanbul paths, while `select` queries git-relative paths →
+  identity mismatch → full fallback. `#14` cross-product lives in `learn.ts:112/115/131/145` + `createLink:151`.
+
 ## Environment caveats (cron VM)
-- `node_modules` is absent each run; did not provision a DB for a live `learn → select` E2E this run
-  (consistent with prior runs; this VM has no PostgreSQL/Docker). The npm registry **is** reachable, so
-  `npm audit --package-lock-only` is cheap and was run live.
+- `node_modules` is absent each run; this VM has no PostgreSQL/Docker, so a live DB-backed
+  `learn → select` E2E repro of #4/#14 is **not runnable** here (consistent with prior runs).
+- The npm registry **is** reachable, so `npm audit --package-lock-only` is cheap and was run live.

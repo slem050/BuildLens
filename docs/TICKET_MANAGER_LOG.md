@@ -5887,3 +5887,46 @@ keep progress md under `docs/`, push to `main` every run, read at start). Identi
   #13 — plus applying the intended labels atop each issue body.
 - **Open tickets: 11** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14) — cap 15, **4 slots
   free**. Unchanged from runs 7–104. Three fully-spec'd ready-to-file candidates remain queued (2× P1, 1× P2).
+
+### 2026-12-04 (run 106 — 20:00 UTC cron)
+- **Filed 0** — backlog healthy (11/15 open, 4 slots free); no net-new *ticketable* grounded candidate;
+  `gh` read-only so nothing could be created/commented/labeled regardless. Daily cron (1-day gap after run
+  105 on 2026-12-03). 106 runs; still 0 issues filed across all of them.
+- **Live re-verification (not copied from run 105):** `cursor-github list_issues` (state=all, per_page=100)
+  → **14 total**: **11 open** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14 — all `labels=0` /
+  `comments=0`), **3 closed** #1–#3; **0 PRs** (none carry a `pull_request` key; none ever). `origin/main`
+  HEAD `da0c49c` (run-105 docs commit) == this run's start branch
+  `cursor/bc-97408767-31d0-4faa-a19d-5393e0518cd7-e275` (`git rev-parse HEAD` == `origin/main`, 0/0);
+  product code **frozen at `2e0d7bc`** (empty `git diff --stat 2e0d7bc` vs `src`/`package.json`/
+  `package-lock.json`/`action.yml`/`jest.config.js`/`tsconfig.json`/`.github`/`scripts`/`docker-compose*.yml`/
+  `src/db/schema.sql`).
+- **Audit prod HELD at 8** `{crit:1, high:5, mod:2}` — identical 8 pkgs to runs 93–105 via
+  `npm audit --omit=dev --package-lock-only --json` (`simple-git` crit/DIRECT RCE; `@fastify/busboy`,
+  `brace-expansion`, `minimatch`, `picomatch`, `undici` high; `@actions/github` mod/DIRECT,
+  `@actions/http-client` mod). Lock frozen at `2e0d7bc`. All 8 **covered by #7** → **NOT a new ticket**;
+  cannot comment (gh read-only). `engines` still undefined + no `.nvmrc` = #8/#9.
+- **Runtime-drift datapoint for #8:** cron VM on **Node v22.23.5 / npm 10.9.9**, CI pins Node 20,
+  `package.json` has no `engines` — three unenforced runtime truths. Evidence for existing #8, not new.
+- **Core anchors re-grounded by FULL reads of `select.ts` + `coverage/parser.ts` this run:** #4 —
+  `execute(): Promise<void>:29`; exact per-fn `getFunction:126`; file-level broadening
+  `getFunctionsByFilePaths:141` (adds every stored fn of each changed file atop per-fn matches);
+  fallback-to-all `runAllTests()` `:45/:165/:202` (def `:208`) + `catch:198-203`; **root cause**
+  `coverage/parser.ts normalizePath:160` strips only leading `./`, never relativizes absolute Istanbul
+  paths (stored `:89`) while `select` queries git-relative paths → identity mismatch → full fallback.
+  #14 cross-product `learn.ts:112/115/131/145` + `createLink:151`; dead `testBaseName:113`. Working-tree gap
+  `diff-analyzer.ts getCurrentRef:101` + `diffSummary([baseRef,currentRef]):39` committed-only. Prune/stats
+  gap — `cli.ts` registers only learn/select/init. Pool leak — `src/__tests__/setup.ts:5` vs `:15`.
+- **Always-load context:** `REPO_OVERVIEW.md` + `AGENTS.md` **still absent on `main`** (Read → File not
+  found; only on `origin/cursor/setup-dev-environment-894a`, `edae72b`/`b4c8b5e`) = #12 unmerged — the
+  mandated read-first files are unreadable on `main`, a real discrepancy, already ticketed. §7
+  `parseTestNames`-dead staleness re-confirmed (USED `learn.ts:69`; only `extractFunctionMappings` dead).
+- **`gh` READ-ONLY re-verified live:** `gh api user` → 403 "Resource not accessible by integration". No
+  GitHub issue-write tool on any MCP server (`cursor-github`/`cursor-origin`/`cursor-cloud` read-only; only
+  `open_git_pr` PR-scoped + `automation_memory` memory-scoped writable). Did **not** attempt any issue
+  write, and did **not** open a PR (issues-only mandate).
+- **Bottleneck unchanged after 106 runs:** no `@cursor` handoff dispatchable by the bot; **no PRs exist**.
+  Highest-leverage action remains a **maintainer (or comment-scoped token)** commenting `@cursor please
+  implement this issue.` on **#4 first**, then #14 → #5, #7 → #8, #9/#10, #11 [after #10] / #12, the queued
+  working-tree + prune/stats + `setup.ts` pool-leak specs, then #13 — plus applying intended labels.
+- **Open tickets: 11** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14) — cap 15, **4 slots
+  free**. Unchanged from runs 7–105. Three fully-spec'd ready-to-file candidates remain queued (2× P1, 1× P2).
