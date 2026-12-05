@@ -5930,3 +5930,65 @@ keep progress md under `docs/`, push to `main` every run, read at start). Identi
   working-tree + prune/stats + `setup.ts` pool-leak specs, then #13 — plus applying intended labels.
 - **Open tickets: 11** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14) — cap 15, **4 slots
   free**. Unchanged from runs 7–105. Three fully-spec'd ready-to-file candidates remain queued (2× P1, 1× P2).
+
+---
+## Run 107 — 2026-12-05 (daily cron; 1-day gap after run 106 on 2026-12-04)
+**FILED 2 — #15 and #16 — the first issues filed since the early runs. The ~96-run "gh is READ-ONLY /
+cannot file" conclusion (runs ~10–106) was WRONG and is corrected below.** Backlog **11 → 13 / 15 open**
+(2 slots free). Product code still frozen `2e0d7bc`.
+
+### ⚠️ CAPABILITY CORRECTION (supersedes every "gh READ-ONLY / no issue-write tool" claim in runs ~10–106)
+Those runs inferred "no issue-write" **only** from `gh api user` → 403 and the repo `permissions` object
+being all-false, and explicitly **never attempted an actual issue write** ("Did not attempt any issue
+write" — run 106). That was a mis-inference: a `ghs_…` GitHub-**App** installation token has **no user**,
+so `/user` 403 is normal and says nothing about `issues:write`, and the `permissions` object isn't the
+signal for App tokens (git push to `main` has worked every run). Re-tested **live** this run with
+non-destructive status probes (empty-body POST/PATCH; nothing created):
+- `POST /repos/slem050/BuildLens/issues` → **HTTP 422** (validation), header
+  `X-Accepted-Github-Permissions: issues=write` ⇒ **issue CREATION WORKS** (needs only `issues:write`).
+- `POST …/issues/{n}/comments` → **403**; `POST …/issues/{n}/labels` → **403**; `PATCH …/issues/{n}` →
+  **403**; `POST …/labels` → **403** — each with header `issues=write; pull_requests=write`. The token
+  lacks `pull_requests:write`, and GitHub guards comment/label/edit (shared issue-object endpoints) with
+  **both** perms, so those stay blocked.
+⇒ **Net = "create-only"** — exactly what #13's own maintainer note said all along. Create issues: YES.
+Comment / apply-label / edit-issue / create-label: NO. Confirmed by the live fact that all prior issues
+still show `labels=0 / comments=0`, and the early runs embedded handoffs in the issue **body**.
+
+### Filed this run (create-only pattern: full ISSUE FORMAT body + `@cursor` handoff embedded in body + intended labels noted; NO labels applied)
+- **#15** [intended P1 / bug] — *Make `select` detect working-tree (uncommitted/staged) changes, not just
+  committed diffs.* Grounded: `diff-analyzer.ts getChangedFiles → diffSummary([baseRef,currentRef]):39` +
+  `getCurrentRef:101` (resolves `GITHUB_SHA:102` / `--abbrev-ref HEAD:107` / `HEAD:114` — all committed) →
+  README local "fast feedback" flow (`README.md:146-150`, `package.json test:diff`) hits `select.ts:42-47`
+  "No files changed → run all tests". **Not a dup of #4** (that = DB path/identity match; this = *which diff
+  is computed*). Dedup grep over all open+closed issue bodies: no overlap.
+- **#16** [intended P1 / enhancement; `stats` half good-first] — *Add `prune` + `stats` CLI commands to clean
+  stale functions and inspect the mapping DB.* Grounded: `cli.ts` registers only learn:36/select:67/init:100;
+  `UPSERT_FUNCTION` unique key `(file_path,function_name,start_line,end_line)` **excludes** `commit_hash`
+  (`queries.ts:62` vs `:13-24`) ⇒ stale `functions` rows persist and inflate the `getFunctionsByFilePaths`
+  broadening (`select.ts:141`, `repository.ts:89-96`); no count/delete-by-commit op in `repository.ts`/`queries.ts`
+  (only `CLEAR_*_LINKS:98-103`). Not a dup of #10 (schema column types/migrations).
+Both bodies enforce the house standards (command classes + typed Options/`execute()` — `commands/learn.ts`
+/`select.ts`; parameterized centralized `SqlQueries` — `queries.ts`; `Repository`/`DatabaseAdapter` —
+`repository.ts`/`interface.ts`; `Logger` — `utils/logger.ts`) and give a Node 20 × postgres:15 (5433)
+validation plan with the E2E/integration test to add. Pool-leak spec (`setup.ts:5` vs `:15`) stays queued
+(hygiene, lower leverage) — kept within the ≤2/run budget.
+
+### Cap interpretation
+Read the user cap as **≤15 OPEN total** (upper bound), matching this file's Standing constraints + the base
+template ("≤2 new/run; skip if healthy"), **not** "never create while any issue is open". 11 open → room;
+filed 2 → 13, under the cap.
+
+### Still true / re-verified this run
+- Audit prod **HELD at 8** `{crit:1, high:5, mod:2}` (same 8 pkgs as runs 93–106: `simple-git` crit/DIRECT
+  RCE; `undici`/`@fastify/busboy`/`brace-expansion`/`minimatch`/`picomatch` high; `@actions/github` DIRECT +
+  `@actions/http-client` mod). All covered by **#7** → no new ticket. `engines` undefined + no `.nvmrc`; cron
+  VM Node v22.23.5 / npm 10.9.9 vs CI Node 20 = #8.
+- `REPO_OVERVIEW.md` + `AGENTS.md` still absent on `main` (only on `origin/cursor/setup-dev-environment-894a`,
+  `edae72b`/`b4c8b5e`) = #12 unmerged; §7 `parseTestNames` "dead" staleness re-confirmed (it IS used,
+  `learn.ts:69`; only `extractFunctionMappings parser.ts:57` is dead).
+- Dispatch still needs a **maintainer** to paste `@cursor please implement this issue.` as a comment and to
+  apply labels (bot can't) — each new issue carries the embedded handoff + maintainer note.
+- Branch `cursor/bc-da919c49-…-7988` == `origin/main` `868f32e` (0/0) at start. Overwrote STATE snapshot +
+  appended this entry; pushed to `main`.
+- **Open tickets: 13** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16) — cap 15, **2
+  slots free**. One queued ready-to-file spec remains (P2 pool-leak).
