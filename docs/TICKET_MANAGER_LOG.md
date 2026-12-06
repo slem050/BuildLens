@@ -5992,3 +5992,64 @@ filed 2 → 13, under the cap.
   appended this entry; pushed to `main`.
 - **Open tickets: 13** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16) — cap 15, **2
   slots free**. One queued ready-to-file spec remains (P2 pool-leak).
+
+---
+## Run 108 — 2026-12-06 (daily cron; 1-day gap after run 107 on 2026-12-05)
+**FILED 1 — #17** (the last queued grounded spec: leaked test-DB pool in the global Jest setup). Backlog
+**13 → 14 / 15 open** (1 slot free). Product code still frozen `2e0d7bc`. The ready-to-file queue is now
+**empty**.
+
+### Filed this run (create-only pattern: full ISSUE FORMAT body + `@cursor` handoff embedded in body + intended labels noted in body; NO labels/comments applied — bot can't)
+- **#17** [intended P2 / test, chore, good first issue] — *Fix leaked test-DB connection pool in global Jest
+  setup (`src/__tests__/setup.ts`).* Grounded, code frozen `2e0d7bc`: `jest.config.js:13`
+  `setupFilesAfterEnv` runs `setup.ts` in **every** worker; `setup.ts:3-11` `beforeAll` constructs a local
+  `const testDb = new TestDatabase()` (eager `pg.Pool` via `postgres-database.ts:12`) and `setup()`s it, but
+  `setup.ts:13-20` `afterAll` constructs a **brand-new** `TestDatabase()` and `teardown()`s *that* one —
+  closing pool B, leaking pool A in every worker ("worker process has failed to exit gracefully"; risk of PG
+  connection-slot exhaustion as workers scale). The `beforeAll` instance is also unused (tests use
+  `withTestDb` `test-db.ts:116-127`). Body cites the fix (hold one shared instance / open no global pool),
+  house rules (DB only via `DatabaseAdapter`/`DatabaseFactory`, no raw `pg.Pool` in setup; exemplar
+  `withTestDb`), a Node 20 × postgres:15 (5433) validation plan with `--detectOpenHandles` + one proportional
+  teardown test, and the `ci.yml` `lint-and-test` matrix cell. Dedup: no existing open/closed issue covers the
+  Jest teardown lifecycle (distinct from #5 E2E-subset and #8 CI-hardening). Created live via
+  `POST /repos/slem050/BuildLens/issues` (`--input` JSON) → **#17**, author `cursor[bot]`, `labels=0`.
+
+### Capability profile — re-verified live this run (unchanged from run 107; create-only)
+Non-destructive empty-body probes (nothing created/edited besides the real #17):
+- `POST /issues` (empty) → **422** "title wasn't supplied" ⇒ **create WORKS** (passed auth). Confirmed for
+  real by creating #17.
+- `POST …/issues/{n}/comments` → **403**; `POST …/issues/{n}/labels` → **403**; `PATCH …/issues/{n}` →
+  **403**; `POST …/labels` → **403**. `gh api user` → 403 (normal for a `ghs_…` App token, no user context).
+- ⇒ step 6's `@cursor` handoff must be **embedded in the issue body** (done for #17); intended labels noted
+  in body; the tracking digest stays in this file (can't edit #6). Git push to `main` works via the agent
+  credential.
+
+### Cap handling
+Read the user cap as **≤15 OPEN total** (upper bound) — 13 open → room; filed 1 → 14, under the cap with 1
+slot free. Stayed within the ≤2/run budget and filed only the single genuinely grounded net-new spec rather
+than padding to the cap (quality over volume).
+
+### Still true / re-verified live this run
+- Product code **frozen at `2e0d7bc`** — empty `git diff --stat 2e0d7bc` vs `src`/`package.json`/
+  `package-lock.json`/`action.yml`/`jest.config.js`/`tsconfig.json`/`.github`/`scripts`/`docker-compose*.yml`.
+  No PRs ever (14 open issues #4–#17, 3 closed #1–#3; none carry a `pull_request` key).
+- Audit prod **HELD at 8** `{crit:1, high:5, mod:2}` via `npm audit --omit=dev --package-lock-only --json`
+  (same 8 pkgs as runs 93–107: `simple-git` crit/DIRECT RCE; `undici`/`@fastify/busboy`/`brace-expansion`/
+  `minimatch`/`picomatch` high; `@actions/github` DIRECT + `@actions/http-client` mod). All covered by **#7**
+  → no new ticket.
+- Runtime drift for #8: cron VM **Node v22.23.5 / npm 10.9.9**; CI pins Node 20; `engines` **UNDEFINED** + no
+  `.nvmrc`. `lint` still the stub `echo 'No linter configured yet'` (#8/#9).
+- **New evidence logged against existing tickets (not new tickets; bot can't comment them on):** (a) #8 —
+  `ci.yml` ("CI"/`lint-and-test`) ≈ `test.yml` ("Tests"/`test`) are near-identical duplicated workflows
+  (same triggers, `postgres:15`, Node 20, build+test); `ci.yml:60` lint is `npm run lint || echo …` over the
+  stub = double no-op fake gate. (b) #9 — `coverage/parser.ts extractFunctionMappings:57` has 0 callers
+  (truly dead); `parseTestNames` is NOT dead (used `learn.ts:69`) — REPO_OVERVIEW §7 staleness.
+- `REPO_OVERVIEW.md` + `AGENTS.md` still absent on `main` (`git cat-file -e origin/main:REPO_OVERVIEW.md` →
+  absent; present on `origin/cursor/setup-dev-environment-894a`) = #12 unmerged — mandated read-first files
+  unreadable on `main`, already ticketed.
+- Dispatch still needs a **maintainer** (or a `pull_requests:write`-scoped token) to paste `@cursor please
+  implement this issue.` and apply labels; each new issue carries the embedded handoff + maintainer note.
+- Branch == `origin/main` `2b1e2d5` (0/0) at start. Overwrote STATE snapshot + appended this entry; pushed
+  to `main`.
+- **Open tickets: 14** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17) — cap 15,
+  **1 slot free**. Queue now empty — absent product-code change or a new grounded gap, future runs file 0.
