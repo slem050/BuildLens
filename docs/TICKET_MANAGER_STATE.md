@@ -5,14 +5,17 @@
 > only on `origin/cursor/setup-dev-environment-894a`). This file is a concise snapshot,
 > **overwritten every run** and pushed to `main`.
 
-**Last run:** 108 — 2026-12-06 (daily cron; 1-day gap after run 107) · **Filed:** 1 (#17) ·
+**Last run:** 109 — 2026-12-08 (daily cron; 2-day gap after run 108 on 2026-12-06) · **Filed:** 0 ·
 **Backlog:** 14 / 15 open (1 slot free)
 
-**Headline (run 108):** Filed **#17** (leaked test-DB pool in global Jest setup) — the **last** queued
-grounded spec. Capability profile re-verified live and unchanged (create **422→works**;
-comment/label/edit/create-label **403**). Queue is now **empty**; the backlog comprehensively covers every
-audit dimension. Absent product-code changes or a genuinely new grounded gap, **future runs should file 0**
-and say so (no busywork).
+**Headline (run 109):** **Filed 0 — backlog healthy, product frozen, queue empty.** No product-code
+change since run 108 (HEAD == `origin/main` == `dfe7e1e`, still frozen at `2e0d7bc`; no PRs ever). The
+core promise was **re-traced end-to-end from fresh full reads** of `select.ts`, `coverage/parser.ts`,
+`diff-analyzer.ts` this run — the absolute-vs-relative path mismatch → full-fallback root cause (#4) and
+the committed-only working-tree gap (#15) are **confirmed unchanged**. `npm audit` still **8 vulns**
+(all under #7). Create capability **re-verified live** (`POST /issues` empty → 422). Every new
+observation folds into an existing open ticket (no net-new grounded gap) → **no busywork ticket filed**.
+Absent product-code changes or a genuinely new grounded gap, future runs should keep filing 0 and say so.
 
 ## Hard constraints
 - **≤ 15 OPEN issues total** (user cap). Interpreted as an **upper bound**, not "never create while any are
@@ -21,8 +24,8 @@ and say so (no busywork).
 - **Issues only** — never open PRs or change product code. The one allowed write is this docs progress
   log, committed and **pushed to `main` every run** (explicit maintainer instruction).
 
-## ✅ Capability profile (re-verified live run 108 — create-only)
-Non-destructive REST status probes this run (empty-body POST/PATCH; nothing was created/edited):
+## ✅ Capability profile (re-verified live run 109 — create-only)
+Non-destructive REST status probes this run (empty-body POST; nothing was created/edited):
 
 | Action | Endpoint | Result |
 |---|---|---|
@@ -33,10 +36,22 @@ Non-destructive REST status probes this run (empty-body POST/PATCH; nothing was 
 | Create label | `POST /labels` | 403 (same) |
 
 - `gh api user` → 403 is **normal** for a `ghs_…` App token (no user context) and does **not** mean
-  read-only. Git push to `main` works via the agent's git credential (every run). #17 created live this run,
-  confirming create works (author `cursor[bot]`).
-- ⇒ For new issues: **file with full body + `@cursor` handoff embedded in the body + "intended labels"
-  noted** (can't comment or apply labels). The tracking digest lives in this file (can't edit issue #6).
+  read-only. Git push to `main` works via the agent's git credential (every run). #15/#16/#17 were created
+  live by author `app/cursor` (verified this run), confirming create works.
+- ⇒ For any new issue: **file with full body + `@cursor` handoff embedded in the body + "intended labels"
+  noted** (can't comment or apply labels). A body `@cursor` mention does NOT auto-dispatch — a maintainer
+  must paste the handoff as a real comment. The tracking digest lives in this file (can't edit issue #6).
+
+## 🔝 Top 5 priorities (digest — highest leverage first; correctness → roadmap → hygiene)
+1. **#4** (P0/bug) — Fix path & function-identity mismatch so `select` matches stored functions instead of
+   always running all tests. *Core promise is broken until this lands.*
+2. **#14** (P1/bug) — Fix `learn` cross-product over-linking (each test → only the functions it executed).
+   *Second half of core-mapping correctness; independent of #4.*
+3. **#5** (P1/test) — Add the E2E test proving `select` runs a SUBSET (not a full fallback). *The single
+   most valuable missing test; verifies #4 + #14 together.*
+4. **#15** (P1/bug) — Make `select` detect working-tree (uncommitted/staged) changes. *Unblocks the README
+   local fast-feedback flow, which otherwise always hits the full fallback.*
+5. **#7** (P1/bug-sec) — Patch `simple-git` critical RCE (+5 high / 2 mod) and add an `npm audit` CI gate.
 
 ## Current OPEN backlog (14; all show 0 labels / 0 comments — bot can't apply)
 | # | Priority / type | Title |
@@ -50,7 +65,7 @@ Non-destructive REST status probes this run (empty-body POST/PATCH; nothing was 
 | 8 | P1 / chore | Harden CI/release: commit & verify `dist/`, Node×PG matrix, coverage gate, runtime pin, **de-dup `ci.yml`≈`test.yml`** |
 | 9 | P1 / chore (+gfi) | Real ESLint+Prettier+EditorConfig lint gate; route output via `Logger`; stop swallowing errors |
 | 10 | P1 / chore (db) | DB schema hygiene: `TEXT` path/name cols, SSL for managed PG, versioned migrations |
-| 17 | P2 / test | **(NEW run 108)** Fix leaked test-DB pool in global Jest setup (`setup.ts` opens in `beforeAll`, closes a *different* instance in `afterAll`) |
+| 17 | P2 / test | Fix leaked test-DB pool in global Jest setup (`setup.ts` opens in `beforeAll`, closes a *different* instance in `afterAll`) |
 | 11 | P2 / feature | Add a SQLite `DatabaseAdapter` for no-Postgres local mode (roadmap) |
 | 12 | P2 / docs (+gfi) | Add `REPO_OVERVIEW.md` + `AGENTS.md` to `main`; fix stale README "Project Structure" |
 | 13 | P2 / bug | Fix Action outputs: real `tests-selected`/`tests-run` + propagate `base-ref`/sha |
@@ -63,44 +78,50 @@ Closed: #1, #2, #3 (superseded by #4, #5, #6).
 Each new issue (#15, #16, #17) already carries the `@cursor` handoff + maintainer note embedded in its body.
 
 ## Queued ready-to-file specs
-**NONE** — the pool-leak spec was filed this run as **#17**. No other grounded, net-new, ticketable candidate
-exists while product code stays frozen. Lower-leverage observations that are **evidence for existing tickets,
-not new tickets** (bot can't comment them onto the issues):
-- **#8** — `ci.yml` ("CI"/`lint-and-test`) and `test.yml` ("Tests"/`test`) are **near-identical** (same
-  push+PR triggers on main/master, same `postgres:15` + Node 20, build+test) → redundant/duplicated CI; and
-  `ci.yml:60` lint is `npm run lint || echo …` over the stub `lint = echo 'No linter configured yet'` = a
-  double no-op "fake" gate.
-- **#9** — `coverage/parser.ts extractFunctionMappings:57` has **0 callers** (truly dead; note §7 of
-  REPO_OVERVIEW wrongly also lists `parseTestNames` as dead — it IS used at `learn.ts:69`).
+**NONE** — the pool-leak spec was filed run 108 as #17; working-tree/prune-stats were filed run 107 as
+#15/#16. No other grounded, net-new, ticketable candidate exists while product code stays frozen. Lower-
+leverage observations that are **evidence for existing tickets, not new tickets** (bot can't comment them on):
+- **#8** — `ci.yml` ("CI"/`lint-and-test`) and `test.yml` ("Tests"/`test`) are near-identical (same
+  push+PR triggers, `postgres:15` + Node 20, build+test); `ci.yml:60` lint is `npm run lint || echo …` over
+  the stub `lint = echo 'No linter configured yet'` = a double no-op "fake" gate. Also **`publish-action.yml:43`
+  uses the deprecated `actions/upload-artifact@v3`**, `ci.yml`/`test.yml` use **`codecov/codecov-action@v3`**,
+  `.gitignore` excludes `dist/` so the `uses: slem050/BuildLens@v1` Action in `example-usage.yml` has no bundle
+  and no `v1` release/tag exists → all part of #8's CI/release hardening.
+- **#9** — `coverage/parser.ts extractFunctionMappings:57` has **0 callers** (truly dead); raw `console.error`
+  at `diff-analyzer.ts:60,88` bypasses `Logger`. (REPO_OVERVIEW §7 wrongly also lists `parseTestNames` as
+  dead — it IS used at `learn.ts:69`.)
+- **Roadmap (README:252-258) not yet ticketed:** per-test-case coverage, confidence scoring, UI dashboard,
+  ML-ranking, language-agnostic, coverage history, test grouping. **Deliberately NOT filed** — Phase 2+ and
+  premature while the core promise (#4/#14/#15) is still broken; filing now = inverted priority / busywork.
 
-## Product & audit state (re-verified live run 108)
-- Product code **frozen at `2e0d7bc`** ("adding new publish to marketplace") — empty `git diff --stat` for
-  `src`/`package.json`/`package-lock.json`/`action.yml`/`jest.config.js`/`tsconfig.json`/`.github`/`scripts`/`docker-compose*.yml`. No PRs ever.
-- `npm audit --omit=dev --package-lock-only` = **8 vuln pkgs** `{crit:1, high:5, mod:2}` (same as runs 93–107):
-  `simple-git` CRIT (direct, RCE) · `undici`, `@fastify/busboy`, `brace-expansion`, `minimatch`, `picomatch`
-  HIGH · `@actions/github` (direct) MOD, `@actions/http-client` MOD. **All covered by #7** → not a new ticket.
+## Product & audit state (re-verified live run 109)
+- Product code **frozen at `2e0d7bc`** ("adding new publish to marketplace") — empty `git diff --stat` vs
+  `src`/`package.json`/`package-lock.json`/`action.yml`/`jest.config.js`/`tsconfig.json`/`.github`/`scripts`/`docker-compose*.yml`. HEAD == `origin/main` == `dfe7e1e` (run 108). No PRs ever.
+- `npm audit --omit=dev --package-lock-only` = **8 vuln pkgs** `{crit:1, high:5, mod:2}` (same as runs 93–108):
+  `simple-git` CRIT (direct, RCE — 6 GHSAs) · `undici`, `@fastify/busboy`, `brace-expansion`, `minimatch`,
+  `picomatch` HIGH · `@actions/github` (direct) MOD, `@actions/http-client` MOD. **All covered by #7** → not a new ticket.
 - `engines` undefined + no `.nvmrc`; CI tests only Node 20 / `postgres:15`; cron VM runs Node v22.23.5 / npm
   10.9.9 = three unenforced runtime truths (= #8). `lint` is still the stub `echo 'No linter configured yet'` (#8/#9).
 
-## Known doc staleness (re-verified run 108)
+## Known doc staleness (re-verified run 109)
 - `REPO_OVERVIEW.md` + `AGENTS.md` exist only on `origin/cursor/setup-dev-environment-894a`, **not on `main`**
-  (`git cat-file -e origin/main:REPO_OVERVIEW.md` → absent) = unmerged #12 — the always-load-context step has
-  no file to read on `main`.
-- `REPO_OVERVIEW.md` §7 calls `coverage/parser.ts#parseTestNames` dead, but it **is used**
-  (`commands/learn.ts:69`). Only `extractFunctionMappings` (`coverage/parser.ts:57`, 0 callers) is truly dead.
+  (`Read` on `main` → file-not-found) = unmerged #12 — the always-load-context step has no file to read on `main`.
+- `REPO_OVERVIEW.md` §7 calls `coverage/parser.ts#parseTestNames` dead, but it **is used** (`commands/learn.ts:69`).
+  Only `extractFunctionMappings` (`coverage/parser.ts:57`, 0 callers) is truly dead.
 
-## Core-promise grounding (code frozen `2e0d7bc`)
+## Core-promise grounding (code frozen `2e0d7bc`; re-confirmed via fresh full reads run 109)
 - `select.ts` — `execute(): Promise<void>:29`; exact per-fn `getFunction:126`; file-level broadening
   `getFunctionsByFilePaths:141`; fallback-to-all `runAllTests()` `:45/:165/:202` (def `:208`) + `catch:197-204`.
   Root cause `coverage/parser.ts normalizePath:160` never relativizes absolute Istanbul paths (stored `:89`)
-  vs git-relative query paths → identity mismatch → full fallback (= #4). `#14` cross-product
-  `learn.ts:112/115/131/145` + `createLink:151` (links every test in a file to every fn covered by the whole
-  suite). Working-tree gap (= #15) `diff-analyzer.ts getCurrentRef:101` + `diffSummary([baseRef,currentRef]):39`.
-  Prune/stats gap (= #16) `cli.ts` learn:36/select:67/init:100. Pool leak (= **#17**) `setup.ts` `beforeAll:3-11`
+  vs git-relative query paths (`diff-analyzer.ts normalizePath:229` + `getChangedFiles:40/51`) → identity
+  mismatch → full fallback (= #4). `#14` cross-product `learn.ts:112/115/131/145` + `createLink:151` (links
+  every test in a file to every fn covered by the whole suite). Working-tree gap (= #15) `diff-analyzer.ts
+  getCurrentRef:101` (committed `GITHUB_SHA`/`HEAD` only) + `diffSummary([baseRef,currentRef]):39`.
+  Prune/stats gap (= #16) `cli.ts` learn:36/select:67/init:100. Pool leak (= #17) `setup.ts` `beforeAll:3-11`
   opens instance A (eager `pg.Pool` `postgres-database.ts:12`) vs `afterAll:13-20` closing a new instance B;
   wired `jest.config.js:13`.
 
 ## Environment caveats (cron VM)
 - `node_modules` absent each run; no PostgreSQL/Docker here, so a live DB-backed `learn → select` E2E repro
   of #4/#14/#15/#16/#17 is **not runnable** on this VM. The npm registry **is** reachable → `npm audit
-  --package-lock-only` is cheap and was run live.
+  --package-lock-only` is cheap and was run live this run.

@@ -6053,3 +6053,66 @@ than padding to the cap (quality over volume).
   to `main`.
 - **Open tickets: 14** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17) — cap 15,
   **1 slot free**. Queue now empty — absent product-code change or a new grounded gap, future runs file 0.
+
+---
+
+## Run 109 — 2026-12-08 (daily cron; 2-day gap after run 108 on 2026-12-06)
+**FILED 0 — backlog healthy, product frozen, queue empty, no net-new grounded gap.** First run after the
+run-107/108 filing burst drained the queued specs. Backlog unchanged at **14 / 15 open** (1 slot free).
+Stayed disciplined: the single free slot was **deliberately left empty** rather than padded with a
+speculative roadmap ticket (quality over volume; the task's explicit "skip if healthy, don't invent busywork").
+
+### Why 0 (each candidate re-examined this run)
+- **Product frozen.** `git fetch` → HEAD == `origin/main` == `dfe7e1e` (run 108's docs commit). Empty
+  `git diff --stat 2e0d7bc..origin/main` across `src`/`package.json`/`package-lock.json`/`action.yml`/
+  `jest.config.js`/`tsconfig.json`/`.github`/`scripts`/`docker-compose*.yml`; `git log 2e0d7bc..origin/main
+  -- src package.json action.yml .github` = empty. **No PRs ever** (`gh pr list --state all` empty).
+- **Core promise re-traced from FRESH FULL READS** (not memory) of `select.ts`, `coverage/parser.ts`,
+  `diff-analyzer.ts`:
+  - #4 confirmed: `learn` stores **absolute** Istanbul paths — `coverage/parser.ts normalizePath:160-163`
+    does `path.normalize().replace(/^\.\//,'')`, which never relativizes an absolute key (stored `:89`) —
+    while `select` queries **repo-relative** git paths (`diff-analyzer.ts normalizePath:229-231` +
+    `getChangedFiles:40/51`). Exact 4-field `getFunction(path,name,start,end)` (`select.ts:126-131`) and the
+    file-level `getFunctionsByFilePaths:141` broadening both hinge on path equality → never match →
+    `impactedTests.length===0` (`:159`) → `runAllTests()` fallback (`:165`, plus `catch:197-204`). `select`
+    always runs the full suite. Also name mismatch (Istanbul `name` vs ts-morph `Class.method`) + line
+    mismatch (`decl.end.line` signature span vs ts-morph full-body span).
+  - #15 confirmed: `getCurrentRef:101-118` uses only committed refs (`GITHUB_SHA`/`--abbrev-ref HEAD`/`HEAD`)
+    and `diffSummary([baseRef,currentRef]):39` compares two commits → uncommitted/staged changes invisible.
+  - #14 (frozen; grounded prior runs): `learn.ts` cross-product `createLink:151`.
+- **Audit unchanged.** `npm audit --omit=dev --package-lock-only --json` → **8** `{crit:1, high:5, mod:2}`,
+  same 8 pkgs as runs 93–108 (`simple-git` crit/DIRECT RCE — 6 GHSAs; `undici`/`@fastify/busboy`/
+  `brace-expansion`/`minimatch`/`picomatch` high; `@actions/github` DIRECT + `@actions/http-client` mod).
+  All covered by **#7** → no new ticket.
+- **All 5 workflows re-read** (`ci.yml`, `test.yml`, `publish.yml`, `publish-action.yml`, `example-usage.yml`).
+  New concrete evidence, but all **folds into #8** (CI/release hardening), not a new ticket: `ci.yml`≈`test.yml`
+  near-dup (same triggers, `postgres:15`, Node 20, build+test); `ci.yml:60` soft `npm run lint || echo` over
+  the stub lint = double no-op; `publish-action.yml:43` uses the **deprecated `actions/upload-artifact@v3`**;
+  both `ci.yml`/`test.yml` use `codecov/codecov-action@v3`; `example-usage.yml:46/84` `uses: slem050/BuildLens@v1`
+  while `.gitignore` excludes `dist/` and **no `v1` release/tag exists** → Action unusable (already #8 + #13).
+- **Dedup grep** over all open+closed titles for `artifact`/`per-case`/`confidence`/`dashboard`/`language`/
+  `coverage history`/`grouping`/`parallel` → **none** exist, confirming the roadmap features are genuinely
+  unfiled — but **deliberately not filed**: Phase 2+ speculative and premature while #4/#14/#15 keep the core
+  promise broken (inverted priority). Dead `extractFunctionMappings:57` → folds #9. Dep currency → #8 /
+  "don't churn".
+
+### Capability profile — re-verified live this run (unchanged; create-only)
+- `POST /repos/slem050/BuildLens/issues` empty body → **HTTP 422** (title missing) ⇒ **create WORKS**.
+  Authorship cross-check: `gh issue view 15/16/17` → author `app/cursor` (is_bot) — the bot created them, so
+  the ~96-run "gh read-only" belief stays corrected. Comment/label/edit/create-label remain **403**
+  (`pull_requests:write` absent). `gh api user` → 403 (normal for the `ghs_…` App token). Nothing was created
+  or edited this run.
+
+### Cap handling
+User cap read as **≤15 OPEN total** (upper bound). 14 open → 1 slot free; filed 0 (healthy) and left the slot
+free rather than inventing work. Within the ≤2/run budget.
+
+### Deliverables
+- Overwrote `docs/TICKET_MANAGER_STATE.md` (run-109 snapshot + refreshed Top-5 digest: #4, #14, #5, #15, #7).
+- Appended this entry to `docs/TICKET_MANAGER_LOG.md`; committed on branch
+  `cursor/bc-7539a500-a29a-474d-a177-bb6c3bf27c92-f692` and pushed to `main`.
+- Dispatch still needs a **maintainer** (or a `pull_requests:write` token) to paste `@cursor please implement
+  this issue.` + apply labels; #15/#16/#17 carry the embedded handoff. No comments posted (bot can't; and the
+  task forbids spamming existing/already-handed-off issues).
+- **Open tickets: 14** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17) — cap 15,
+  **1 slot free**. Queue empty — absent product-code change or a new grounded gap, future runs file 0.
