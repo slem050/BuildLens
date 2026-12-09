@@ -6116,3 +6116,70 @@ free rather than inventing work. Within the ≤2/run budget.
   task forbids spamming existing/already-handed-off issues).
 - **Open tickets: 14** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17) — cap 15,
   **1 slot free**. Queue empty — absent product-code change or a new grounded gap, future runs file 0.
+
+## Run 110 — 2026-12-09 (daily cron; 1-day gap after run 109 on 2026-12-08)
+**FILED 0 — backlog healthy, product frozen, queue empty, no net-new grounded gap.** Second consecutive 0-file
+run after the run-107/108 filing burst drained the queued specs. Backlog unchanged at **14 / 15 open** (1 slot
+free). Disciplined: the single free slot was **deliberately left empty** rather than padded with a speculative
+roadmap/hygiene ticket (quality over volume; the task's explicit "skip if healthy, don't invent busywork"; the
+user's "15 maximum, don't create more if we got already open").
+
+### Why 0 (each candidate re-examined this run)
+- **Product frozen.** HEAD == `origin/main` == `5e3d9ca` (run 109's docs commit). Empty
+  `git diff --stat 2e0d7bc..origin/main` across `src`/`package.json`/`package-lock.json`/`action.yml`/
+  `jest.config.js`/`tsconfig.json`/`.github`/`scripts`/`docker-compose*.yml`; last product commit still
+  `2e0d7bc` ("adding new publish to marketplace"). **No PRs ever** (`gh pr list --state all` empty).
+- **Live issue enumeration** (`gh issue list --state all`): 14 open = #4,#5,#6(tracking),#7,#8,#9,#10,#11,#12,
+  #13,#14,#15,#16,#17 — all author `app/cursor` (is_bot), all **0 comments / 0 labels**; 3 closed = #1,#2,#3.
+- **Core promise re-traced from FRESH FULL READS** (not memory) of `select.ts`, `coverage/parser.ts`,
+  `diff-analyzer.ts`, `learn.ts`:
+  - #4 confirmed: `learn.ts:138` stores functions via `coverageParser.normalizePath(filePath)` where
+    `filePath` is an **absolute** Istanbul coverage key; `coverage/parser.ts normalizePath:160-163` only does
+    `path.normalize().replace(/^\.\//,'')` → never relativizes an absolute path (stored `:89`). `select` queries
+    **repo-relative** git paths (`diff-analyzer.ts normalizePath:229-231` + `getChangedFiles:40/51`). Exact
+    4-field `getFunction(path,name,start,end)` (`select.ts:126-131`) and file-level `getFunctionsByFilePaths:141`
+    both hinge on path equality → never match → `impactedTests.length===0` (`:159`) → `runAllTests()` fallback
+    (`:165`, plus `catch:197-204`). `select` always runs the full suite. Plus name mismatch (Istanbul `name` vs
+    ts-morph `Class.method`) + line mismatch (`decl` signature span `learn.ts:134-135` vs ts-morph full-body span).
+  - #14 confirmed: `learn.ts:112-159` — for each test FILE it iterates **every** covered source file + every
+    covered function in the whole-suite coverage and `createLink:151`-s every test in that file to every such
+    function → full bipartite cross-product. `testBaseName:113` still computed-but-unused (dead).
+  - #15 confirmed: `getCurrentRef:101-118` uses only committed refs (`GITHUB_SHA`/`--abbrev-ref HEAD`/`HEAD`)
+    and `diffSummary([baseRef,currentRef]):39` compares two commits → uncommitted/staged changes invisible.
+- **Audit unchanged.** `npm audit --omit=dev --package-lock-only` → **8** `{crit:1, high:5, mod:2}`, same 8
+  pkgs as runs 93–109 (`simple-git` crit/DIRECT RCE — GHSA-hffm-xvc3-vprc + 5 more; `undici`/`@fastify/busboy`/
+  `brace-expansion`/`minimatch`/`picomatch` high; `@actions/github` DIRECT + `@actions/http-client` mod). All
+  covered by **#7** → no new ticket. (Cron VM: Node v22.23.5 / npm 10.9.9; npm registry reachable, no PG/Docker.)
+- **Roadmap** (README:252-258 — per-test-case, confidence, dashboard, ML, language-agnostic, coverage history,
+  grouping) still unfiled but **deliberately not filed**: Phase 2+ speculative and premature while #4/#14/#15 keep
+  the core promise broken (inverted priority). Dead `extractFunctionMappings:57` → folds #9. CI/release evidence
+  (`ci.yml`≈`test.yml`, soft `|| echo` lint, deprecated `upload-artifact@v3`, `codecov@v3`, `@v1`-with-ignored-dist)
+  → folds #8/#13. None rise to a standalone non-dup ticket.
+
+### Context-doc discrepancy (noted per task)
+- `REPO_OVERVIEW.md` + `AGENTS.md` are **ABSENT on `main`** (`git ls-tree origin/main` → absent; `Read` on main
+  → file-not-found); they exist only on `origin/cursor/setup-dev-environment-894a` = unmerged **#12**. The
+  always-load-context step therefore has no file to read on `main`.
+- `REPO_OVERVIEW.md` §7 (line 103 on the setup branch) still lists `coverage/parser.ts#parseTestNames` as dead
+  code, but it **is used** at `commands/learn.ts:69`; only `extractFunctionMappings` (`parser.ts:57`) is truly
+  dead → stale doc, folds #12.
+
+### Capability profile — re-verified live this run (unchanged; create-only)
+- `POST /repos/slem050/BuildLens/issues` empty body → **HTTP 422** ("Invalid request … 'links/0/schema' nil")
+  ⇒ **create WORKS** (auth passed, body invalid; nothing created). `POST …/issues/6/comments` → **403**
+  "Resource not accessible by integration"; `POST …/issues/6/labels` → **403**. Comment/label still blocked
+  (`pull_requests:write` absent). Nothing was created or edited this run.
+
+### Cap handling
+User cap read as **≤15 OPEN total** (upper bound). 14 open → 1 slot free; filed 0 (healthy) and left the slot
+free rather than inventing work. Within the ≤2/run budget.
+
+### Deliverables
+- Overwrote `docs/TICKET_MANAGER_STATE.md` (run-110 snapshot; Top-5 digest held: #4, #14, #5, #15, #7).
+- Appended this entry to `docs/TICKET_MANAGER_LOG.md`; committed on the per-run branch and pushed to `main`
+  via `git push origin HEAD:main`.
+- Dispatch still needs a **maintainer** (or a `pull_requests:write` token) to paste `@cursor please implement
+  this issue.` + apply labels; #15/#16/#17 carry the embedded handoff. No comments posted (bot can't; and the
+  task forbids spamming existing/already-handed-off issues).
+- **Open tickets: 14** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17) — cap 15,
+  **1 slot free**. Queue empty — absent product-code change or a new grounded gap, future runs file 0.
