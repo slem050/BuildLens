@@ -5,19 +5,18 @@
 > only on `origin/cursor/setup-dev-environment-894a`). This file is a concise snapshot,
 > **overwritten every run** and pushed to `main`.
 
-**Last run:** 110 — 2026-12-09 (daily cron; 1-day gap after run 109 on 2026-12-08) · **Filed:** 0 ·
-**Backlog:** 14 / 15 open (1 slot free)
+**Last run:** 111 — 2026-12-10 (daily cron) · **Filed:** 0 · **Backlog:** 14 / 15 open (1 slot free)
 
-**Headline (run 110):** **Filed 0 — backlog healthy, product frozen, queue empty, no net-new grounded gap.**
-No product-code change since run 108 (HEAD == `origin/main` == `5e3d9ca` [run 109 docs], product still frozen
-at `2e0d7bc`; no PRs ever). The core promise was **re-traced end-to-end from fresh full reads** of `select.ts`,
-`coverage/parser.ts`, `diff-analyzer.ts`, `learn.ts` this run — the absolute-vs-relative path + function-identity
-mismatch → full-fallback root cause (#4), the `learn` cross-product over-linking (#14), and the committed-only
-working-tree gap (#15) are **confirmed unchanged**. `npm audit` still **8 vulns** `{crit:1, high:5, mod:2}` (all
-under #7). Capabilities **re-verified live** this run: create `POST /issues` → **422** (works); comment + label
-→ **403** (can't). Every new observation folds into an existing open ticket (no net-new grounded gap) → **no
-busywork ticket filed**. Absent product-code changes or a genuinely new grounded gap, future runs should keep
-filing 0 and say so.
+**Headline (run 111):** **Filed 0 — backlog healthy, product frozen, queue empty, no net-new grounded gap.**
+Identical posture to runs 109/110. No product-code change since run 108 (HEAD == `origin/main` == `823e00b`
+[run 110 docs], product still frozen at `2e0d7bc`; no PRs ever). The core promise was **re-traced end-to-end
+from fresh full reads** of `select.ts`, `coverage/parser.ts`, `diff-analyzer.ts`, `learn.ts` this run — the
+absolute-vs-relative path + function-identity mismatch → full-fallback root cause (#4), the `learn` cross-product
+over-linking (#14), and the committed-only working-tree gap (#15) are **confirmed unchanged**. `npm audit` still
+**8 vulns** `{crit:1, high:5, mod:2}` (all under #7). Every audit dimension is already ticketed (see "Why 0"),
+roadmap features stay deliberately deferred while the core promise is broken → **no busywork ticket filed**, and
+the 1 free slot is left empty on purpose. Absent product-code changes or a genuinely new grounded gap, future runs
+should keep filing 0 and say so.
 
 ## Hard constraints
 - **≤ 15 OPEN issues total** (user cap). Interpreted as an **upper bound**, not "never create while any are
@@ -26,22 +25,21 @@ filing 0 and say so.
 - **Issues only** — never open PRs or change product code. The one allowed write is this docs progress
   log, committed and **pushed to `main` every run** (explicit maintainer instruction).
 
-## ✅ Capability profile (re-verified live run 110 — create-only)
-Non-destructive REST status probes this run (empty-body POST; nothing was created/edited):
-
+## ✅ Capability profile (create-only; last verified live run 110, not re-probed run 111)
 | Action | Endpoint | Result |
 |---|---|---|
 | **Create issue** | `POST /issues` | **422 → WORKS** (passes auth, only invalid/missing body) |
 | Comment | `POST /issues/{n}/comments` | 403 "Resource not accessible by integration" |
 | Apply label | `POST /issues/{n}/labels` | 403 (same) |
-| Edit issue | `PATCH /issues/{n}` | 403 (same — per memory, not re-probed) |
+| Edit issue | `PATCH /issues/{n}` | 403 (same) |
 
-- `gh api user` → 403 is **normal** for a `ghs_…` App token (no user context) and does **not** mean
-  read-only. Git push to `main` works via the agent's git credential (every run). #15/#16/#17 were created
-  live by author `app/cursor` (verified prior runs), confirming create works.
+- **Not re-probed run 111** — filing 0 needs no create, so no POST was issued (no unnecessary writes). Create
+  capability is well-established: #15/#16/#17 exist, authored by `app/cursor` (is_bot), created by prior runs.
+- `gh api user` → 403 is **normal** for a `ghs_…` App token (no user context) and does **not** mean read-only.
+  Git push to `main` works via the agent's git credential (every run).
 - ⇒ For any new issue: **file with full body + `@cursor` handoff embedded in the body + "intended labels"
-  noted** (can't comment or apply labels). A body `@cursor` mention does NOT auto-dispatch — a maintainer
-  must paste the handoff as a real comment. The tracking digest lives in this file (can't edit issue #6).
+  noted** (can't comment or apply labels). A body `@cursor` mention does NOT auto-dispatch — a maintainer must
+  paste the handoff as a real comment. The tracking digest lives in this file (can't edit issue #6).
 
 ## 🔝 Top 5 priorities (digest — highest leverage first; correctness → roadmap → hygiene)
 1. **#4** (P0/bug) — Fix path & function-identity mismatch so `select` matches stored functions instead of
@@ -95,23 +93,24 @@ leverage observations that are **evidence for existing tickets, not new tickets*
   ML-ranking, language-agnostic, coverage history, test grouping. **Deliberately NOT filed** — Phase 2+ and
   premature while the core promise (#4/#14/#15) is still broken; filing now = inverted priority / busywork.
 
-## Product & audit state (re-verified live run 110)
+## Product & audit state (re-verified live run 111)
 - Product code **frozen at `2e0d7bc`** ("adding new publish to marketplace") — empty `git diff --stat` vs
-  `src`/`package.json`/`package-lock.json`/`action.yml`/`jest.config.js`/`tsconfig.json`/`.github`/`scripts`/`docker-compose*.yml`. HEAD == `origin/main` == `5e3d9ca` (run 109). No PRs ever (`gh pr list --state all` empty).
-- `npm audit --omit=dev --package-lock-only` = **8 vuln pkgs** `{crit:1, high:5, mod:2}` (same as runs 93–109):
+  `src`/`package.json`/`package-lock.json`/`action.yml`/`jest.config.js`/`tsconfig.json`/`.github`/`scripts`/`docker-compose*.yml`;
+  `git log 2e0d7bc..HEAD -- <product>` empty. HEAD == `origin/main` == `823e00b` (run 110). No PRs ever.
+- `npm audit --omit=dev --package-lock-only` = **8 vuln pkgs** `{crit:1, high:5, mod:2}` (same as runs 93–110):
   `simple-git` CRIT (direct, RCE — 6 GHSAs) · `undici`, `@fastify/busboy`, `brace-expansion`, `minimatch`,
   `picomatch` HIGH · `@actions/github` (direct) MOD, `@actions/http-client` MOD. **All covered by #7** → not a new ticket.
 - `engines` undefined + no `.nvmrc`; CI tests only Node 20 / `postgres:15`; cron VM runs Node v22.23.5 / npm
   10.9.9 = three unenforced runtime truths (= #8). `lint` is still the stub `echo 'No linter configured yet'` (#8/#9).
 
-## Known doc staleness (re-verified run 110)
+## Known doc staleness (re-verified run 111)
 - `REPO_OVERVIEW.md` + `AGENTS.md` exist only on `origin/cursor/setup-dev-environment-894a`, **not on `main`**
   (`git ls-tree origin/main` → absent; `Read` on `main` → file-not-found) = unmerged #12 — the always-load-context
   step has no file to read on `main`.
-- `REPO_OVERVIEW.md` §7 (line 103) calls `coverage/parser.ts#parseTestNames` dead, but it **is used**
+- `REPO_OVERVIEW.md` §7 calls `coverage/parser.ts#parseTestNames` dead, but it **is used**
   (`commands/learn.ts:69`). Only `extractFunctionMappings` (`coverage/parser.ts:57`, 0 callers) is truly dead.
 
-## Core-promise grounding (code frozen `2e0d7bc`; re-confirmed via fresh full reads run 110)
+## Core-promise grounding (code frozen `2e0d7bc`; re-confirmed via fresh full reads run 111)
 - `select.ts` — `execute(): Promise<void>:29`; exact per-fn `getFunction:126`; file-level broadening
   `getFunctionsByFilePaths:141`; fallback-to-all `runAllTests()` `:45/:165/:202` (def `:208`) + `catch:197-204`.
   Root cause `coverage/parser.ts normalizePath:160` never relativizes absolute Istanbul paths (stored `:89`)

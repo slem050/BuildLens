@@ -6183,3 +6183,72 @@ free rather than inventing work. Within the ≤2/run budget.
   task forbids spamming existing/already-handed-off issues).
 - **Open tickets: 14** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17) — cap 15,
   **1 slot free**. Queue empty — absent product-code change or a new grounded gap, future runs file 0.
+
+---
+
+## Run 111 — 2026-12-10 (daily cron) · Filed 0 · Backlog 14/15 open (1 free)
+
+**Headline:** Filed 0 — backlog healthy, product still frozen, queue empty, no net-new grounded gap.
+Identical posture to runs 109/110. The 1 free slot is left empty on purpose (quality over volume).
+
+### Sync (all re-verified live this run)
+- **Branch** `cursor/bc-dfd8c031-…-9180` created == `origin/main` == HEAD == `823e00b` (run 110 docs commit).
+  **No PRs ever** (`gh pr list --state all` → `[]`).
+- **Product frozen at `2e0d7bc`** ("adding new publish to marketplace"): empty `git diff --stat 2e0d7bc..HEAD`
+  across `src`/`package.json`/`package-lock.json`/`action.yml`/`jest.config.js`/`tsconfig.json`/`.github`/
+  `scripts`/`docker-compose*.yml`; `git log 2e0d7bc..HEAD -- <product>` empty (only docs commits since).
+- **Live issues** (`gh issue list --state all`): 14 open = #4,#5,#6(tracking),#7,#8,#9,#10,#11,#12,#13,#14,#15,
+  #16,#17 — all author `app/cursor` (is_bot), all **0 comments / 0 labels**; 3 closed = #1,#2,#3.
+- **Audit unchanged**: `npm audit --omit=dev --package-lock-only` → **8** `{crit:1, high:5, mod:2}`, same 8 pkgs
+  as runs 93–110 — `simple-git` crit/DIRECT RCE (6 GHSAs incl GHSA-hffm-xvc3-vprc, GHSA-jcxm-m3jx-f287); `undici`/
+  `@fastify/busboy`/`brace-expansion`/`minimatch`/`picomatch` high; `@actions/github` DIRECT + `@actions/http-client`
+  mod. All covered by **#7** → no new ticket. (Cron VM: Node v22.23.5 / npm 10.9.9; registry reachable, no PG/Docker.)
+
+### Core promise re-traced from FRESH FULL READS (not memory) — all confirmed unchanged
+- **#4** `coverage/parser.ts normalizePath:160-163` only `path.normalize().replace(/^\.\//,'')` → never
+  relativizes the absolute Istanbul key (stored `:89`; `learn.ts:138/147` passes it) vs repo-relative git paths
+  (`diff-analyzer.ts normalizePath:229-231` + `getChangedFiles:40/51`). Exact 4-field `getFunction:126-131` +
+  file-level `getFunctionsByFilePaths:141` both hinge on path equality → never match → `impactedTests.length===0`
+  (`select.ts:159`) → `runAllTests()` (`:45/:165/:202`, catch `:197-204`). + name (Istanbul vs ts-morph
+  `Class.method`) + line (decl span vs full body) mismatch. **`select` always runs the full suite.**
+- **#14** `learn.ts:112-159` — per test FILE iterates **every** covered src file + every covered fn in whole-suite
+  coverage → `createLink:151` full bipartite cross-product; `testBaseName:113` computed-but-unused (dead).
+- **#15** `getCurrentRef:101-118` committed-only (`GITHUB_SHA`/`--abbrev-ref HEAD`/`HEAD`) + `diffSummary([baseRef,
+  currentRef]):39` compares two commits → uncommitted/staged changes invisible.
+- **#13** `select.ts execute(): Promise<void>:29` returns void → `action.ts` can't emit real `tests-selected`/`tests-run`.
+- **#10** `queries.ts:5-6,16-17` VARCHAR(1000/500) path/name truncation (+ `commit_hash VARCHAR(40):20`).
+- **#8** `engines:null`, no `.nvmrc`, `lint` = `echo 'No linter configured yet'`.
+- **#9** raw `console.error` `diff-analyzer.ts:60,88` bypasses `Logger`; dead `extractFunctionMappings` `parser.ts:57`.
+
+### Context-doc discrepancy (noted per task)
+- `REPO_OVERVIEW.md` + `AGENTS.md` **ABSENT on `main`** (`git ls-tree origin/main` → absent; both present only on
+  `origin/cursor/setup-dev-environment-894a`) = unmerged **#12** → the always-load-context step has no file to read
+  on `main`. §7's `parseTestNames`-dead claim is stale (used `learn.ts:69`; only `extractFunctionMappings:57` dead).
+
+### Why 0 (all audit dimensions already ticketed)
+Tech currency/runtime pin → #7/#8; DB quality (VARCHAR→TEXT, SSL, versioned migrations, SQLite adapter) →
+#10/#11; CI matrix + real lint gate + coverage threshold + dist verify + E2E subset → #8/#9/#5; code quality
+(ESLint/Prettier/EditorConfig, empty catches, dead code, Logger, explicit return types) → #9. No net-new grounded,
+non-dup, high-leverage candidate. Roadmap (README:252-258 — per-test-case, confidence, dashboard, ML,
+language-agnostic, coverage history, grouping) deliberately unfiled: premature while core promise #4/#14/#15 is
+broken (inverted priority / busywork). Lower-leverage watch-only items (`parseDiffLines:154-222` fragile hunk
+parser, `jest-runner.ts:49-54` unquoted `execSync`, `learn.ts:62-73` fragile regex JSON parse) fold into #4/#14/#9,
+not standalone tickets.
+
+### Capability
+Create-only capability last verified live run 110 (`POST /issues` empty → **422 WORKS**; comment/label → **403**).
+**Not re-probed run 111** — filing 0 needs no create, so no POST was issued (respects "no unnecessary writes").
+Dispatch still needs a **maintainer** (or a `pull_requests:write` token) to paste `@cursor please implement this
+issue.` + apply labels; #15/#16/#17 carry the embedded handoff. No comments posted (bot can't; task forbids
+spamming existing/already-handed-off issues).
+
+### Cap handling
+User cap read as **≤15 OPEN total** (upper bound). 14 open → 1 slot free; filed 0 (healthy) and left the slot free
+rather than invent work. Within the ≤2/run budget.
+
+### Deliverables
+- Overwrote `docs/TICKET_MANAGER_STATE.md` (run-111 snapshot; Top-5 digest held: #4, #14, #5, #15, #7).
+- Appended this entry to `docs/TICKET_MANAGER_LOG.md`; committed on the per-run branch and pushed to `main`
+  via `git push origin HEAD:main`.
+- **Open tickets: 14** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17) — cap 15,
+  **1 slot free**. Queue empty — absent product-code change or a new grounded gap, future runs file 0.
