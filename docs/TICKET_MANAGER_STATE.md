@@ -2,30 +2,32 @@
 
 > **Read this first** at the start of every run (then `docs/TICKET_MANAGER_LOG.md` for full
 > history, and `REPO_OVERVIEW.md` + `AGENTS.md` once #12 lands them on `main` — today they live
-> only on `origin/cursor/setup-dev-environment-894a`). This file is a concise snapshot,
-> **overwritten every run** and pushed to `main`.
+> only on `origin/cursor/setup-dev-environment-894a`, read via `git show`). This file is a concise
+> snapshot, **overwritten every run** and pushed to `main`.
 
-**Last run:** 111 — 2026-12-10 (daily cron) · **Filed:** 0 · **Backlog:** 14 / 15 open (1 slot free)
+**Last run:** 112 — 2026-12-11 (daily cron) · **Filed:** 0 · **Backlog:** 14 / 15 open (1 slot free)
 
-**Headline (run 111):** **Filed 0 — backlog healthy, product frozen, queue empty, no net-new grounded gap.**
-Identical posture to runs 109/110. No product-code change since run 108 (HEAD == `origin/main` == `823e00b`
-[run 110 docs], product still frozen at `2e0d7bc`; no PRs ever). The core promise was **re-traced end-to-end
-from fresh full reads** of `select.ts`, `coverage/parser.ts`, `diff-analyzer.ts`, `learn.ts` this run — the
-absolute-vs-relative path + function-identity mismatch → full-fallback root cause (#4), the `learn` cross-product
-over-linking (#14), and the committed-only working-tree gap (#15) are **confirmed unchanged**. `npm audit` still
-**8 vulns** `{crit:1, high:5, mod:2}` (all under #7). Every audit dimension is already ticketed (see "Why 0"),
-roadmap features stay deliberately deferred while the core promise is broken → **no busywork ticket filed**, and
-the 1 free slot is left empty on purpose. Absent product-code changes or a genuinely new grounded gap, future runs
-should keep filing 0 and say so.
+**Headline (run 112):** **Filed 0 — backlog healthy, product frozen, queue empty, no net-new grounded gap.**
+Identical posture to runs 109–111. No product-code change since run 108 (HEAD == `origin/main` == `13ae87d`
+[run 111 docs], product still frozen at `2e0d7bc`; no PRs ever). The core promise was **re-traced end-to-end from
+fresh full reads** of `select.ts`, `coverage/parser.ts`, `diff-analyzer.ts`, `learn.ts` this run — the absolute-vs-
+relative path + function-identity mismatch → full-fallback root cause (#4), the `learn` cross-product over-linking
+(#14), and the committed-only working-tree gap (#15) are **confirmed unchanged**. New focus this run: a DB-dimension
+spot-check found SQL already parameterized/centralized and the five performance indexes already present
+(`schema.sql:36-40`) → "missing indexes" is **not** a gap; only VARCHAR/SSL/migrations remain (already #10). `npm
+audit` still **8 vulns** `{crit:1, high:5, mod:2}` (all under #7). Every audit dimension **and every REPO_OVERVIEW
+§7 backlog item** is already ticketed → **no busywork ticket filed**, and the 1 free slot is left empty on purpose.
+Absent product-code changes or a genuinely new grounded gap, future runs should keep filing 0 and say so.
 
 ## Hard constraints
-- **≤ 15 OPEN issues total** (user cap). Interpreted as an **upper bound**, not "never create while any are
-  open" (matches the base template's "≤2 new/run, skip if healthy"). 14 open → **1 free**.
+- **≤ 15 OPEN issues total** (user cap, re-stated run 112: "15 tickets maximum, don't create more if we've
+  already got open"). Interpreted as an **upper bound**, not "never create while any are open" (matches the base
+  template's "≤2 new/run, skip if healthy"). 14 open → **1 free**.
 - **≤ 2 new work issues/run**; skip if the backlog is healthy (no busywork).
 - **Issues only** — never open PRs or change product code. The one allowed write is this docs progress
-  log, committed and **pushed to `main` every run** (explicit maintainer instruction).
+  log/snapshot, committed and **pushed to `main` every run** (explicit maintainer instruction).
 
-## ✅ Capability profile (create-only; last verified live run 110, not re-probed run 111)
+## ✅ Capability profile (create-only; last verified live run 110, not re-probed run 112)
 | Action | Endpoint | Result |
 |---|---|---|
 | **Create issue** | `POST /issues` | **422 → WORKS** (passes auth, only invalid/missing body) |
@@ -33,7 +35,7 @@ should keep filing 0 and say so.
 | Apply label | `POST /issues/{n}/labels` | 403 (same) |
 | Edit issue | `PATCH /issues/{n}` | 403 (same) |
 
-- **Not re-probed run 111** — filing 0 needs no create, so no POST was issued (no unnecessary writes). Create
+- **Not re-probed run 112** — filing 0 needs no create, so no POST was issued (no unnecessary writes). Create
   capability is well-established: #15/#16/#17 exist, authored by `app/cursor` (is_bot), created by prior runs.
 - `gh api user` → 403 is **normal** for a `ghs_…` App token (no user context) and does **not** mean read-only.
   Git push to `main` works via the agent's git credential (every run).
@@ -89,31 +91,34 @@ leverage observations that are **evidence for existing tickets, not new tickets*
 - **#9** — `coverage/parser.ts extractFunctionMappings:57` has **0 callers** (truly dead); raw `console.error`
   at `diff-analyzer.ts:60,88` bypasses `Logger`. (REPO_OVERVIEW §7 wrongly also lists `parseTestNames` as
   dead — it IS used at `learn.ts:69`.)
+- **#10** — SQL is already parameterized/centralized and the 5 perf indexes already exist (`schema.sql:36-40`);
+  the only remaining DB gaps are VARCHAR→TEXT truncation (`queries.ts:6-7,17-18,20`), no SSL
+  (`postgres-database.ts:11-21`), and no `schema_migrations` → all already in #10. **No "missing index" ticket.**
 - **Roadmap (README:252-258) not yet ticketed:** per-test-case coverage, confidence scoring, UI dashboard,
   ML-ranking, language-agnostic, coverage history, test grouping. **Deliberately NOT filed** — Phase 2+ and
   premature while the core promise (#4/#14/#15) is still broken; filing now = inverted priority / busywork.
 
-## Product & audit state (re-verified live run 111)
+## Product & audit state (re-verified live run 112)
 - Product code **frozen at `2e0d7bc`** ("adding new publish to marketplace") — empty `git diff --stat` vs
   `src`/`package.json`/`package-lock.json`/`action.yml`/`jest.config.js`/`tsconfig.json`/`.github`/`scripts`/`docker-compose*.yml`;
-  `git log 2e0d7bc..HEAD -- <product>` empty. HEAD == `origin/main` == `823e00b` (run 110). No PRs ever.
-- `npm audit --omit=dev --package-lock-only` = **8 vuln pkgs** `{crit:1, high:5, mod:2}` (same as runs 93–110):
+  `git log 2e0d7bc..HEAD -- <product>` empty. HEAD == `origin/main` == `13ae87d` (run 111). No PRs ever.
+- `npm audit --omit=dev --package-lock-only` = **8 vuln pkgs** `{crit:1, high:5, mod:2}` (same as runs 93–111):
   `simple-git` CRIT (direct, RCE — 6 GHSAs) · `undici`, `@fastify/busboy`, `brace-expansion`, `minimatch`,
   `picomatch` HIGH · `@actions/github` (direct) MOD, `@actions/http-client` MOD. **All covered by #7** → not a new ticket.
-- `engines` undefined + no `.nvmrc`; CI tests only Node 20 / `postgres:15`; cron VM runs Node v22.23.5 / npm
+- `engines` undefined + no `.nvmrc`; CI tests only Node 20 / `postgres:15`; cron VM runs Node v22.24.0 / npm
   10.9.9 = three unenforced runtime truths (= #8). `lint` is still the stub `echo 'No linter configured yet'` (#8/#9).
 
-## Known doc staleness (re-verified run 111)
+## Known doc staleness (re-verified run 112)
 - `REPO_OVERVIEW.md` + `AGENTS.md` exist only on `origin/cursor/setup-dev-environment-894a`, **not on `main`**
   (`git ls-tree origin/main` → absent; `Read` on `main` → file-not-found) = unmerged #12 — the always-load-context
-  step has no file to read on `main`.
+  step has no file to read on `main` (this run read them via `git show` from the setup branch).
 - `REPO_OVERVIEW.md` §7 calls `coverage/parser.ts#parseTestNames` dead, but it **is used**
   (`commands/learn.ts:69`). Only `extractFunctionMappings` (`coverage/parser.ts:57`, 0 callers) is truly dead.
 
-## Core-promise grounding (code frozen `2e0d7bc`; re-confirmed via fresh full reads run 111)
+## Core-promise grounding (code frozen `2e0d7bc`; re-confirmed via fresh full reads run 112)
 - `select.ts` — `execute(): Promise<void>:29`; exact per-fn `getFunction:126`; file-level broadening
   `getFunctionsByFilePaths:141`; fallback-to-all `runAllTests()` `:45/:165/:202` (def `:208`) + `catch:197-204`.
-  Root cause `coverage/parser.ts normalizePath:160` never relativizes absolute Istanbul paths (stored `:89`)
+  Root cause `coverage/parser.ts normalizePath:160-162` never relativizes absolute Istanbul paths (stored `:89`)
   vs git-relative query paths (`diff-analyzer.ts normalizePath:229` + `getChangedFiles:40/51`) → identity
   mismatch → full fallback (= #4). `#14` cross-product `learn.ts:112/115/131/145` + `createLink:151` (links
   every test in a file to every fn covered by the whole suite). Working-tree gap (= #15) `diff-analyzer.ts

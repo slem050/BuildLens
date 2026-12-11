@@ -6252,3 +6252,81 @@ rather than invent work. Within the ≤2/run budget.
   via `git push origin HEAD:main`.
 - **Open tickets: 14** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17) — cap 15,
   **1 slot free**. Queue empty — absent product-code change or a new grounded gap, future runs file 0.
+
+---
+
+## Run 112 — 2026-12-11 (daily cron) · Filed 0 · Backlog 14/15 open (1 free)
+
+**Headline:** Filed 0 — backlog healthy, product still frozen, queue empty, no net-new grounded gap.
+Identical posture to runs 109–111. The 1 free slot is left empty on purpose (quality over volume); this
+matches the user's re-stated cap this run ("15 tickets maximum, don't create more if we've already got open").
+
+### Sync (all re-verified live this run)
+- **Branch** `cursor/bc-d7fa113f-…-d8ed` created == `origin/main` == HEAD == `13ae87d` (run 111 docs commit).
+  **No PRs ever** (`gh pr list --state all` → empty).
+- **Product frozen at `2e0d7bc`** ("adding new publish to marketplace"): empty `git diff --stat 2e0d7bc..HEAD`
+  across `src`/`package.json`/`package-lock.json`/`action.yml`/`jest.config.js`/`tsconfig.json`/`.github`/
+  `scripts`/`docker-compose*.yml`; `git log 2e0d7bc..HEAD -- <product>` empty (only docs commits since).
+- **Live issues** (`gh issue list --state all`): 14 open = #4,#5,#6(tracking),#7,#8,#9,#10,#11,#12,#13,#14,#15,
+  #16,#17 — all author `app/cursor` (is_bot), all **0 comments / 0 labels**; 3 closed = #1,#2,#3.
+- **Audit unchanged**: `npm audit --omit=dev --package-lock-only` → **8** `{crit:1, high:5, mod:2}`, same 8 pkgs
+  as runs 93–111 — `simple-git` crit/DIRECT RCE; `undici`/`@fastify/busboy`/`brace-expansion`/`minimatch`/
+  `picomatch` high; `@actions/github` DIRECT + `@actions/http-client` mod. All covered by **#7**. (Cron VM:
+  Node v22.24.0 / npm 10.9.9; registry reachable, no PG/Docker.)
+
+### Context docs loaded (always-load step) — read from `origin/cursor/setup-dev-environment-894a`
+- `REPO_OVERVIEW.md` (113 lines) + `AGENTS.md` (37 lines) read via `git show` from the setup branch, since both
+  remain **ABSENT on `main`** (`git ls-tree origin/main` → absent) = unmerged **#12**. Cross-checked §7's backlog
+  against the open tickets: **every §7 item is already ticketed** — path mismatch #4, cartesian product #14, brittle
+  identity #4, working-tree #15, SQLite #11, Action 0/0 #13, prune/stats #16, no linter/dead code #9, no E2E #5,
+  CI matrix+lint+coverage+dist #8, `ci.yml`/`test.yml` dup #8.
+
+### Core promise re-traced from FRESH FULL READS (not memory) — all confirmed unchanged
+- **#4** `coverage/parser.ts normalizePath:160-162` = `path.normalize().replace(/^\.\//,'')` → never relativizes the
+  absolute Istanbul key (stored :89; `learn.ts:138/147` passes it) vs repo-relative git paths (`diff-analyzer.ts
+  normalizePath:229-231` + `getChangedFiles:40/51`). Exact `getFunction:126` + file-level `getFunctionsByFilePaths:141`
+  both hinge on path equality → never match → `impactedTests.length===0` (`select.ts:159`) → `runAllTests()`
+  (`:45/:165/:202`, catch `:197-204`). **`select` always runs the full suite.**
+- **#14** `learn.ts:112-153` — per test FILE iterates every covered src file (:115) + every covered fn (:131) →
+  `createLink:145-151` full bipartite cross-product; `testBaseName:113` computed-but-unused (dead).
+- **#15** `getCurrentRef:101-118` committed-only (GITHUB_SHA / `--abbrev-ref HEAD` / HEAD) + `diffSummary([baseRef,
+  currentRef]):39` → uncommitted/staged changes invisible.
+- **#13** `select.ts execute(): Promise<void>:29` → void; **#10** `queries.ts:6-7,17-18,20` / `schema.sql:6-7,16-17,20`
+  VARCHAR(1000/500/40); **#9** raw `console.error` `diff-analyzer.ts:60,88` + dead `extractFunctionMappings parser.ts:57`.
+
+### DB dimension spot-check (new focus this run) — no gap found
+- SQL is fully **parameterized + centralized** in `SqlQueries` (`queries.ts`; `$1`/`ANY($1::text[])`/`ANY($1::int[])`) —
+  no string concatenation. **Indexes already exist** (`schema.sql:36-40` == `queries.ts:37-43`): `idx_tests_file_path`,
+  `idx_functions_file_path`, `idx_functions_commit_hash`, `idx_links_test_id`, `idx_links_function_id` — covering the
+  real lookups (file_path, commit_hash for prune, both link-join directions). ⇒ "missing indexes" is **NOT** a gap;
+  only VARCHAR→TEXT / SSL / versioned migrations remain (already **#10**). No new DB ticket.
+
+### Context-doc discrepancy (noted per task)
+- `REPO_OVERVIEW.md` + `AGENTS.md` absent on `main` = **#12**. §7 lists `coverage/parser.ts#parseTestNames` as dead,
+  but it **is used** (`learn.ts:69`); only `extractFunctionMappings` (`parser.ts:57`, 0 callers) is truly dead → doc
+  is slightly stale (folds into #12's doc-fix scope; not a new ticket).
+
+### Why 0 (all audit dimensions already ticketed)
+Tech currency/runtime pin → #7/#8; DB quality (TEXT, SSL, versioned migrations, SQLite) → #10/#11; CI matrix + real
+lint gate + coverage threshold + dist verify + E2E subset → #8/#9/#5; code quality (ESLint/Prettier/EditorConfig,
+empty catches, dead code, Logger, explicit return types) → #9. No net-new grounded, non-dup, high-leverage candidate.
+Roadmap (README:252-258 — per-test-case, confidence, dashboard, ML, language-agnostic, coverage history, grouping)
+deliberately unfiled: premature while the core promise #4/#14/#15 is broken (inverted priority / busywork).
+
+### Capability
+Create-only (last verified live run 110: `POST /issues` empty → **422 WORKS**; comment/label → **403**). **Not
+re-probed run 112** — filing 0 needs no create, so no POST was issued (no unnecessary writes). Dispatch still needs a
+maintainer (or a `pull_requests:write` token) to paste `@cursor please implement this issue.` + apply labels; #15/#16/#17
+carry the embedded handoff.
+
+### Cap handling
+User re-stated the cap this run: "15 tickets maximum, don't create more if we've already got open." Read as **≤15 OPEN**
+(upper bound). 14 open → 1 slot free; filed 0 (healthy) and left the slot free rather than pad with speculative work.
+Within the ≤2/run budget.
+
+### Deliverables
+- Overwrote `docs/TICKET_MANAGER_STATE.md` (run-112 snapshot; Top-5 digest held: #4, #14, #5, #15, #7).
+- Appended this entry to `docs/TICKET_MANAGER_LOG.md`; committed on the per-run branch and pushed to `main`
+  via `git push origin HEAD:main`.
+- **Open tickets: 14** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17) — cap 15,
+  **1 slot free**. Queue empty — absent product-code change or a new grounded gap, future runs file 0.
