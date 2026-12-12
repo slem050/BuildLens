@@ -6330,3 +6330,86 @@ Within the ≤2/run budget.
   via `git push origin HEAD:main`.
 - **Open tickets: 14** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17) — cap 15,
   **1 slot free**. Queue empty — absent product-code change or a new grounded gap, future runs file 0.
+
+---
+
+## Run 113 — 2026-12-12 (daily cron) · Filed 0 · Backlog 14/15 open (1 free)
+
+**Headline:** Filed 0 — backlog healthy, product still frozen, no net-new grounded gap. Same posture as
+runs 109–112. The 1 free slot is left empty on purpose (quality over volume), matching the user's re-stated
+cap ("15 tickets maximum, don't create more if we've already got open") and the push-docs-to-main instruction.
+
+### Sync (all re-verified live this run)
+- **Branch** `cursor/project-issue-backlog-605c` == `origin/main` == HEAD == `2ab918f` (run 112 docs commit).
+  **No PRs ever** (`list_pull_requests state=all` → `[]`).
+- **Product frozen at `2e0d7bc`** ("adding new publish to marketplace"): empty `git diff --stat 2e0d7bc..HEAD`
+  across `src`/`package.json`/`package-lock.json`/`action.yml`/`jest.config.js`/`tsconfig.json`/`.github`/
+  `scripts`/`docker-compose*.yml` (only docs commits since run 108).
+- **Live issues** (`cursor-github list_issues state=open per_page=100`): **14 open** = #4,#5,#6(tracking),#7,#8,
+  #9,#10,#11,#12,#13,#14,#15,#16,#17 — all author `cursor[bot]`, all **0 comments / 0 labels**; #1–#3 closed.
+  Connected GitHub accounts: `saleem-tr`, `slem050` (owner).
+- **Audit unchanged**: `npm audit --omit=dev --package-lock-only` → **8** `{crit:1, high:5, mod:2}`, same 8 pkgs
+  as runs 93–112 — `simple-git` crit/DIRECT RCE (6 GHSAs); `undici`/`@fastify/busboy`/`brace-expansion`/
+  `minimatch`/`picomatch` high; `@actions/github` DIRECT + `@actions/http-client` mod. All covered by **#7**.
+
+### Context docs loaded (always-load step)
+- `REPO_OVERVIEW.md` + `AGENTS.md` **absent on `main`** (`Read` → file-not-found) = unmerged **#12**; they exist
+  only on `origin/cursor/setup-dev-environment-894a`. README.md + package.json read on `main`. Noted the doc
+  discrepancy per task (README "Project Structure" at `README.md:223-248` still lists the old `db/repository.ts`
+  + `db/schema.sql`-only layout, missing `db/interface.ts`, `db/postgres-database.ts`, `db/queries.ts`,
+  `action.ts`, `index.ts`, `src/__tests__/**` → folds into #12).
+
+### Core promise re-traced from FRESH FULL READS of all 11 core files (not memory) — all confirmed unchanged
+- **#4** `coverage/parser.ts normalizePath:160-162` = `path.normalize().replace(/^\.\//,'')` → never relativizes
+  the absolute Istanbul key (stored :89; `learn.ts:138/147` passes it) vs repo-relative git paths
+  (`diff-analyzer.ts normalizePath:229` + `getChangedFiles:51`). Compounded identity mismatch: `learn` stores bare
+  Istanbul `fnCoverage.name` (`learn.ts:133`) + `decl.end.line` while `select` queries ts-morph `Class.method`
+  (`function-parser.ts extractMethodInfo:123-141`) + whole-body end. Exact `getFunction:126` + file-level
+  `getFunctionsByFilePaths:141` both hinge on path/identity equality → never match → `impactedTests.length===0`
+  (`select.ts:159`) → `runAllTests()` (`:45/:165/:202`, catch `:197-204`). **`select` always runs the full suite.**
+- **#14** `learn.ts:112-153` — per test FILE iterates every covered src file (:115) + every covered fn (:131) →
+  `createLink:151` full bipartite cross-product; `testBaseName:113` computed-but-unused (dead).
+- **#15** `getCurrentRef:101-118` committed-only (GITHUB_SHA / branch / HEAD) + `diffSummary([baseRef,currentRef]):39`.
+- **#13** `action.ts:51-52` hard-codes `core.setOutput('tests-selected','0')` + `'tests-run','0')`; `select.ts
+  execute(): Promise<void>:29` returns nothing to report. **#10** `queries.ts:6-7,17-18,20` VARCHAR(1000/500/40).
+  **#9** raw `console.error` `diff-analyzer.ts:60,88` + dead `extractFunctionMappings parser.ts:57` + dead
+  `testBaseName learn.ts:113`. **#16** `cli.ts` has only learn:36/select:67/init:100 (no prune/stats).
+
+### CI / DB / Action spot-checks (new focus this run) — no new gap
+- `ci.yml` ("CI"/`lint-and-test`) ≈ `test.yml` ("Tests"/`test`): same push+PR on `main`/`master`, `postgres:15`,
+  Node 20, build+test; `ci.yml:60` lint = `npm run lint || echo …` over stub (double no-op). Both use
+  `codecov/codecov-action@v3`. → all **#8**.
+- DB: SQL fully **parameterized + centralized** in `SqlQueries` (`queries.ts`; `$1`/`ANY($1::text[])`/`ANY($1::int[])`).
+  **5 indexes already exist** (`schema.sql:36-40` == `queries.ts:37-43`). ⇒ "missing indexes" is **NOT** a gap;
+  only VARCHAR→TEXT / SSL / versioned migrations remain (already **#10**).
+- Deliberate skips (grounded but blocked behind #4/#14 or too low-leverage for the 1 free slot): (a) `select`
+  never force-includes changed *test* files (test files skipped at `learn.ts:116`) → test-only change hits full
+  fallback (safe); (b) `learn.ts:131-153` per-pair `createLink` with no transaction/batch (atomicity+perf, but
+  link volume collapses once #14 lands); (c) greedy `learn.ts:64` JSON extraction mixed with text coverage
+  reporter (fragile, works in practice → #9 hygiene). None filed.
+
+### Capability (re-assessed vs current sanctioned tooling)
+No sanctioned issue-write/comment/label tool exists this run: `cursor-github` is read-only GET; Cursor Automation
+Tools exposes only `open_git_pr` + `automation_memory`; platform marks `gh` **read-only** ("do NOT use for creating
+issues"). git push to `main` works (docs). Prior runs' "gh-create 422 WORKS" probe was **not re-run** (conflicts
+with the read-only instruction; filing 0 needs no create) → create-capability unverified this run, but moot since
+there's no new grounded gap. Dispatch still needs a maintainer/token to paste `@cursor …` + apply labels.
+
+### Why 0 (all audit dimensions already ticketed)
+Tech currency/runtime pin → #7/#8; DB quality (TEXT, SSL, migrations, SQLite) → #10/#11; CI matrix + real lint gate
++ coverage threshold + dist verify + E2E subset → #8/#9/#5; code quality (ESLint/Prettier/EditorConfig, empty
+catches, dead code, Logger, explicit return types) → #9; correctness → #4/#14/#15/#13. No net-new grounded,
+non-dup, high-leverage candidate while product code stays frozen. Roadmap deliberately unfiled (premature vs
+broken core #4/#14/#15).
+
+### Cap handling
+14 open → 1 slot free; filed 0 (healthy) and left the slot free rather than pad with speculative work. Within the
+≤15-open cap and the ≤2/run budget. Either reading of the user's cap ("≤15 open" or "don't add while any open") ⇒ 0.
+
+### Deliverables
+- Overwrote `docs/TICKET_MANAGER_STATE.md` (run-113 snapshot; Top-5 digest held: #4, #14, #5, #15, #7; added a
+  capability table reflecting current sanctioned tooling).
+- Appended this entry to `docs/TICKET_MANAGER_LOG.md`; committed on the per-run branch and pushed to `main`
+  via `git push origin HEAD:main`.
+- **Open tickets: 14** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17) — cap 15,
+  **1 slot free**. Queue empty — absent product-code change or a new grounded gap, future runs file 0.
