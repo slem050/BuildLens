@@ -6413,3 +6413,91 @@ broken core #4/#14/#15).
   via `git push origin HEAD:main`.
 - **Open tickets: 14** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17) — cap 15,
   **1 slot free**. Queue empty — absent product-code change or a new grounded gap, future runs file 0.
+
+---
+
+## Run 114 — 2026-12-13 (daily cron) · Filed 0 · Backlog 14/15 (1 free)
+
+**Outcome: filed 0.** Backlog healthy, product frozen, audit unchanged, no net-new grounded gap, and
+no sanctioned issue-creation tool this run. Identical posture to runs 109–113.
+
+### Context sync (live, this run)
+- Read `docs/TICKET_MANAGER_STATE.md` + tail of `docs/TICKET_MANAGER_LOG.md` + automation memory
+  (`MEMORIES.md`) first. Then README.md (on `main`) + full `src/` tree + `package.json` scripts +
+  all 6 `.github/workflows/*` + `gh issue list` (open+closed) + `gh pr list` + `git log -15`.
+- `REPO_OVERVIEW.md` + `AGENTS.md`: still **absent on `main`** (`Read` → file-not-found); read via
+  `git show origin/cursor/setup-dev-environment-894a:…` (setup branch head `2f4cd23`). = unmerged **#12**.
+- Issues live: **14 open** (#4–#17, all authored `app/cursor`, 0 comments / 0 labels), **3 closed**
+  (#1–#3). **No open PRs; no PRs ever.** `git branch -r` shows ~110 `cursor/buildlens-issue-backlog-*`
+  per-run doc branches + the setup branch; none merged product code.
+
+### Freeze verification (live)
+- Current branch `cursor/project-issue-backlog-a20d` @ `e1c5229` == `origin/main` == `e1c5229` (run 113).
+- `git diff --stat 2e0d7bc..HEAD -- src package.json package-lock.json action.yml jest.config.js
+  tsconfig.json .github scripts docker-compose*.yml` → **empty**. Every commit since `2e0d7bc` is a
+  `docs(ticket-manager)` run commit. **Product code frozen at `2e0d7bc`.**
+- Node **v22.24.0** / npm **10.9.9** on the cron VM (CI still pins Node 20).
+
+### Audit (live `npm audit --omit=dev --package-lock-only`)
+- **8 vulnerabilities `{critical:1, high:5, moderate:2}`** — same 8 pkgs as runs 93–113:
+  `simple-git` CRIT (direct, RCE — 6 GHSAs) · `undici`, `@fastify/busboy`, `brace-expansion`,
+  `minimatch`, `picomatch` HIGH · `@actions/github` (direct) MOD, `@actions/http-client` MOD.
+  **All covered by #7** → no new ticket.
+
+### Core promise re-traced from FRESH FULL reads (`select.ts`, `learn.ts`, `coverage/parser.ts`,
+  `diff-analyzer.ts`) + targeted greps of the rest — all confirmed unchanged
+- **#4** `coverage/parser.ts normalizePath:160-162` only strips `./`, never relativizes the absolute
+  Istanbul key (stored `:89`; `learn.ts:138/147` passes it) vs repo-relative git paths
+  (`diff-analyzer.ts normalizePath:229` + `getChangedFiles:51`). Compounded identity mismatch: `learn`
+  stores bare Istanbul `fnCoverage.name` (`learn.ts:133`) + `decl.end.line` while `select` queries
+  ts-morph `Class.method` (`function-parser.ts extractMethodInfo:128`) + whole-body end. Exact
+  `getFunction:126` + file-level `getFunctionsByFilePaths:141` both miss → `impactedTests.length===0`
+  (`select.ts:159`) → `runAllTests()` (`:45/:165/:202`, catch `:197-204`). **`select` always runs the
+  full suite.**
+- **#14** `learn.ts:112-153` cross-product + `createLink:151` + dead `testBaseName:113`.
+- **#15** `getCurrentRef:101-118` committed-only + `diffSummary([baseRef,currentRef]):39`.
+- **#13** `action.ts:51-52` hardcodes `core.setOutput('tests-selected','0')` + `'tests-run','0')`.
+- **#10** `queries.ts:5-6,16-17,20` + `schema.sql:6-7,16-17,20` VARCHAR(1000/500/40);
+  `postgres-database.ts:12,14` no SSL; no `schema_migrations`. **5 perf indexes already exist**
+  (`queries.ts:38-42` == `schema.sql:36-40`) ⇒ "missing indexes" is NOT a gap.
+- **#9** raw `console.error` `diff-analyzer.ts:60,88` + `postgres-database.ts:24`; dead
+  `extractFunctionMappings parser.ts:57` (0 callers) + dead `testBaseName learn.ts:113`.
+- **#16** `cli.ts` has only `learn:37`/`select:68`/`init:101` (no prune/stats).
+- **#17** `setup.ts beforeAll:3` opens instance A (`new TestDatabase():5`) vs `afterAll:13` closing a
+  new instance B (`:15`) → pool A leaks per worker.
+- **#11** `database.ts:11` `DatabaseFactory` hardcodes `new PostgresDatabase` (adapter seam
+  `interface.ts`) — only backend.
+
+### Capability (re-assessed vs current sanctioned tooling)
+No sanctioned issue-write/comment/label tool exists this run: `cursor-github` is read-only GET; Cursor
+Automation Tools exposes only `open_git_pr` + `automation_memory`; the platform marks `gh` **read-only**
+("do NOT use for creating issues"). git push to `main` works (docs only). Prior runs' "gh-create 422
+WORKS" probe was **not re-run** (conflicts with the read-only instruction; filing 0 needs no create) →
+create-capability unverified this run, but moot since there is no new grounded gap.
+
+### The real blocker (surfaced explicitly this run)
+**No ticket has ever been implemented — there are zero PRs on this repo, ever.** The backlog is not
+unhealthy; it is **un-dispatched**. The core promise (#4) is still broken. Progress needs a maintainer
+(or a token with `issues:write`+`pull_requests:write`) to paste `@cursor please implement this issue.`
++ apply labels, starting with **#4**. Filing a 15th ticket would not help.
+
+### Why 0 (all audit dimensions already ticketed)
+Tech currency/runtime pin → #7/#8; DB quality (TEXT, SSL, migrations, SQLite) → #10/#11; CI matrix +
+real lint gate + coverage threshold + dist verify + E2E subset → #8/#9/#5; code quality
+(ESLint/Prettier/EditorConfig, empty catches, dead code, Logger, explicit return types) → #9;
+correctness → #4/#14/#15/#13. The one distinct new candidate (`select` never force-includes a
+directly-changed test file — `learn.ts:116` skips test files, so a test-only change hits full
+fallback) is low-leverage and **dominated by #4** → documented in STATE "Queued specs", not filed.
+Roadmap deliberately unfiled (premature vs broken core).
+
+### Cap handling
+14 open → 1 slot free; filed 0 (healthy) and left the slot free rather than pad with speculative work.
+Within the ≤15-open cap (user, re-stated run 114) and the ≤2/run budget.
+
+### Deliverables
+- Overwrote `docs/TICKET_MANAGER_STATE.md` (run-114 snapshot; Top-5 digest held: #4, #14, #5, #15, #7;
+  added an explicit "real blocker is dispatch, not ticket creation" section).
+- Appended this entry to `docs/TICKET_MANAGER_LOG.md`; committed on the per-run branch and pushed to
+  `main` via `git push origin HEAD:main`.
+- **Open tickets: 14** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17) — cap 15,
+  **1 slot free**. Queue empty — absent product-code change or a new grounded gap, future runs file 0.
