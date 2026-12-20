@@ -3,40 +3,41 @@
 > **Read this first** at the start of every run, then `docs/TICKET_MANAGER_LOG.md` for full history.
 > `REPO_OVERVIEW.md` + `AGENTS.md` are the shared source of truth but live **only** on
 > `origin/cursor/setup-dev-environment-894a` (still unmerged = **#12**); read them via
-> `git show origin/cursor/setup-dev-environment-894a:REPO_OVERVIEW.md`. This file is a concise
-> snapshot, **overwritten every run** and pushed to `main`.
+> `git show origin/cursor/setup-dev-environment-894a:REPO_OVERVIEW.md` and `…:AGENTS.md`. This file
+> is a concise snapshot, **overwritten every run** and pushed to `main` (per maintainer instruction).
 
-**Last run:** 115 — 2026-12-14 (daily cron) · **Filed:** 0 · **Backlog:** 14 / 15 open (1 slot free)
+**Last run:** 116 — 2026-12-20 (daily cron) · **Filed:** 0 · **Backlog:** 14 / 15 open (1 slot free)
 
-## Headline (run 115)
+## Headline (run 116)
 **Filed 0 — backlog healthy, product frozen, no net-new grounded gap, and no sanctioned
-issue-creation tool this run.** Same posture as runs 109–114. No product-code change since run 108
-(`git diff 2e0d7bc..HEAD -- <product paths>` is **empty**; HEAD == `origin/main` == `8c2c297`
-[run 114 docs]; **no PRs ever**). Re-synced live: `REPO_OVERVIEW.md` + `AGENTS.md` (via setup
-branch) + README + full `src/` tree + `package.json` scripts + all 6 `.github/workflows` +
-issues/PRs + last 15 commits + fresh FULL read of `select.ts` + targeted reads of
-`coverage/parser.ts` (`normalizePath`) and `learn.ts` (cross-product) + a live `npm audit`. Every
-finding maps to an existing ticket (#4–#17). `npm audit` **still 8** `{crit:1, high:5, mod:2}` —
-same packages as runs 93–114, all under #7. **No new ticket filed**; the 1 free slot is left empty
-on purpose (quality over volume).
+issue-creation tool this run.** Same posture as runs 109–115. No product-code change since run 108
+(`git diff 2e0d7bc..HEAD -- <product paths>` is **empty**; HEAD == `origin/main` == `de2e9d5`
+[run 115 docs]; **no PRs ever** — `list_pull_requests state=all` returned `[]`). Re-synced live:
+`REPO_OVERVIEW.md` + `AGENTS.md` (via setup branch) + README + full `src/` tree + `package.json`
+scripts + all 6 `.github/workflows` + all issues/PRs (cursor-github) + last 15 commits + fresh FULL
+reads of `select.ts`, `coverage/parser.ts`, `learn.ts`, `diff-analyzer.ts` + a live `npm audit`.
+Every finding maps to an existing ticket (#4–#17). `npm audit` **still 8** `{crit:1, high:5, mod:2}`
+— same packages as runs 93–115, all under #7. **No new ticket filed**; the 1 free slot is left empty
+on purpose (quality over volume, per the user's ≤15 cap).
 
 ## ⚠️ The real blocker is dispatch/implementation, not ticket creation
-**No ticket has ever been implemented: there are no PRs on this repo, ever.** The core promise
-(#4) is still broken — `select` always falls back to the full suite. Filing a 15th ticket does not
-move the project; what's needed is a maintainer (or a token with `issues:write`+`pull_requests:write`)
-to **paste `@cursor please implement this issue.` + apply labels** on the top tickets (starting
-with **#4**) so an engineering agent picks them up and opens PRs. A body `@cursor` mention does not
-auto-dispatch. #15/#16/#17 already carry the embedded handoff text in their bodies.
+**No ticket has ever been implemented: there are no PRs on this repo, ever, and all 14 open issues
+carry 0 comments / 0 labels.** The core promise (#4) is still broken — `select` always falls back to
+the full suite. Filing a 15th ticket does not move the project; what's needed is a maintainer (or a
+token with `issues:write`+`pull_requests:write`) to **paste `@cursor please implement this issue.` +
+apply labels** on the top tickets (starting with **#4**) so an engineering agent picks them up and
+opens PRs. A body-only `@cursor` mention does not auto-dispatch. #15/#16/#17 already carry the
+embedded handoff text in their bodies.
 
-## Hard constraints
-- **≤ 15 OPEN issues total** (user cap, re-stated run 115: "15 tickets maximum, don't create more
-  if we've already got open"). 14 open → **1 free**. Either reading (hard cap, or "don't add while
-  open") ⇒ file 0 unless a genuinely high-leverage new gap appears.
+## Hard constraints (user, re-stated run 116)
+- **≤ 15 OPEN issues total** — "make sure we got 15 tickets maximum, don't create more if we got
+  already open." 14 open → **1 free**. File 0 unless a genuinely high-leverage new gap appears.
 - **≤ 2 new work issues/run**; skip if healthy (no busywork).
 - **Issues only** — never open PRs or change product code. The one allowed write is this docs
-  progress log/snapshot, committed and **pushed to `main` every run** (explicit maintainer instruction).
+  progress log/snapshot under `docs/`, committed and **pushed to `main` every run**, and **read at
+  the start of every run** (explicit maintainer instruction, re-confirmed run 116).
 
-## ⚠️ Capability (re-assessed run 115 vs current sanctioned tooling)
+## ⚠️ Capability (re-assessed run 116 vs current sanctioned tooling)
 No sanctioned GitHub issue-write / comment / label tool is available to this run:
 | Surface | Tools | Can it write issues? |
 |---|---|---|
@@ -49,7 +50,7 @@ No sanctioned GitHub issue-write / comment / label tool is available to this run
   WORKS; comment/label 403"). This run the platform instruction again explicitly marks `gh`
   **read-only**, so the create probe was **not re-run** (it conflicts with that instruction, and
   filing 0 needs no create). Create-capability is therefore **unverified this run** — but moot,
-  since there is no new grounded gap to file.
+  since there is no new grounded gap to file and the backlog is already at the cap-minus-one.
 
 ## 🔝 Top 5 priorities (digest — highest leverage first; correctness → roadmap → hygiene)
 1. **#4** (P0/bug) — Fix path & function-identity mismatch so `select` matches stored functions
@@ -105,34 +106,34 @@ Other grounded-but-not-filed observations (evidence for existing tickets or deli
   pin `codecov/codecov-action@v3`; `.gitignore` excludes `dist/` while `example-usage.yml` consumes
   `slem050/BuildLens@v1` (no committed bundle, no `v1` tag) → all under #8.
 - **#9** — `coverage/parser.ts extractFunctionMappings:57` has **0 callers** (dead; `learn.ts` inlines
-  mapping at `:112-155`); raw `console.error` at `diff-analyzer.ts:60,88` + `postgres-database.ts:24`
-  bypass `Logger`; `learn.ts testBaseName:113` computed-but-unused (dead). (REPO_OVERVIEW §7 also calls
-  `parseTestNames` dead — it IS used at `learn.ts:69`; def `parser.ts:124`.)
+  mapping at `:112-155`); raw `console.error` at `diff-analyzer.ts:60,88` + empty catch blocks
+  (`diff-analyzer.ts:110,:131,:138,:149`) swallow errors; `learn.ts testBaseName:113` computed-but-unused.
+  (REPO_OVERVIEW §7 also calls `parseTestNames` dead — it IS used at `learn.ts:69`; def `parser.ts:124`.)
 - **#10** — SQL fully parameterized/centralized and the **5 perf indexes already exist**
   (`queries.ts:38-42` == `schema.sql:36-40`); only VARCHAR→TEXT (`queries.ts:5-6,16-17,20`;
   `schema.sql:6-7,16-17,20`), no SSL (`postgres-database.ts:12,14`), no `schema_migrations` remain →
   all already in #10. **No "missing index" ticket.**
-- **Roadmap (README:252-259) not yet ticketed** — per-test-case coverage, confidence scoring, UI
+- **Roadmap (README:250-259) not yet ticketed** — per-test-case coverage, confidence scoring, UI
   dashboard, ML-ranking, language-agnostic, coverage history, test grouping, **SQLite local mode**
   (SQLite = #11). **Deliberately NOT filed** — Phase 2+ and premature while the core promise
   (#4/#14/#15) is still broken; filing now = inverted priority / busywork.
 
-## Product & audit state (re-verified live run 115)
+## Product & audit state (re-verified live run 116)
 - Product code **frozen at `2e0d7bc`** ("adding new publish to marketplace") — empty
-  `git diff --stat 2e0d7bc..HEAD` vs `src`/`package.json`/`package-lock.json`/`action.yml`/
+  `git diff --stat 2e0d7bc..origin/main` vs `src`/`package.json`/`package-lock.json`/`action.yml`/
   `jest.config.js`/`tsconfig.json`/`.github`/`scripts`/`docker-compose*.yml`. HEAD == `origin/main`
-  == `8c2c297` (run 114). No PRs ever.
+  == `de2e9d5` (run 115). `git rev-list --left-right --count origin/main...HEAD` = `0  0`. No PRs ever.
 - `npm audit --omit=dev --package-lock-only` = **8 vuln pkgs** `{crit:1, high:5, mod:2}` (same as runs
-  93–114): `simple-git` CRIT (direct, RCE) · `undici`, `@fastify/busboy`, `brace-expansion`,
+  93–115): `simple-git` CRIT (direct, RCE) · `undici`, `@fastify/busboy`, `brace-expansion`,
   `minimatch`, `picomatch` HIGH · `@actions/github` (direct) MOD, `@actions/http-client` MOD. **All
   covered by #7.**
 - `engines` undefined + no `.nvmrc`; CI tests only Node 20 / `postgres:15`; cron VM runs Node
-  **v22.24.0** / npm 10.9.9 (= part of #8). `lint` is still the stub `echo 'No linter configured yet'`
+  **v22.x** / npm 10.x (= part of #8). `lint` is still the stub `echo 'No linter configured yet'`
   (#8/#9).
 
-## Known doc staleness (re-verified run 115)
+## Known doc staleness (re-verified run 116)
 - `REPO_OVERVIEW.md` + `AGENTS.md` exist only on `origin/cursor/setup-dev-environment-894a`,
-  **not on `main`** (`Read` on `main` → file-not-found) = unmerged **#12** — the
+  **not on `main`** (`ls` on `main` → file-not-found) = unmerged **#12** — the
   always-load-context step has no file to read on `main`.
 - `REPO_OVERVIEW.md` §7 calls `coverage/parser.ts#parseTestNames` dead, but it **is used**
   (`commands/learn.ts:69`; def `parser.ts:124`). Only `extractFunctionMappings` (`coverage/parser.ts:57`,
@@ -141,7 +142,7 @@ Other grounded-but-not-filed observations (evidence for existing tickets or deli
   `db/schema.sql`-only layout, missing `db/interface.ts`, `db/postgres-database.ts`, `db/queries.ts`,
   `action.ts`, `index.ts`, `src/__tests__/**` → folds into #12.
 
-## Core-promise grounding (code frozen `2e0d7bc`; re-confirmed via fresh reads run 115)
+## Core-promise grounding (code frozen `2e0d7bc`; re-confirmed via fresh full reads run 116)
 - `select.ts` — `execute(): Promise<void>:29`; exact per-fn `getFunction:126`; file-level broadening
   `getFunctionsByFilePaths:141`; fallback-to-all `runAllTests()` `:45/:165/:202` (def `:208`) +
   `catch:197-204`. Root cause: `coverage/parser.ts normalizePath:160-162` only strips `./` → never

@@ -6581,3 +6581,84 @@ Within the ≤15-open cap (user, re-stated run 115) and the ≤2/run budget.
   `main` via `git push origin HEAD:main`.
 - **Open tickets: 14** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17) — cap 15,
   **1 slot free**. Queue empty — absent product-code change or a new grounded gap, future runs file 0.
+
+---
+
+## Run 116 — 2026-12-20 (daily cron) · Filed 0 · Backlog 14/15 (1 free)
+
+**Outcome: filed 0.** Backlog healthy at 14 open; product frozen; every finding maps to an existing
+ticket; no sanctioned issue-creation tool; user cap is ≤15 open. Left the 1 free slot empty rather
+than pad with speculative work. Updated the docs and pushed to `main` per maintainer instruction.
+
+### Always-load context
+- Read `REPO_OVERVIEW.md` + `AGENTS.md` via `git show origin/cursor/setup-dev-environment-894a:…`
+  (still absent on `main` = **#12**). Re-read `docs/TICKET_MANAGER_STATE.md` first, then this log.
+- Grounded every finding in real files/symbols; REPO_OVERVIEW §7 backlog aligns 1:1 with #4–#17.
+
+### Sync (live)
+- `list_issues state=all` → **17 total: #1–#3 closed, #4–#17 open (14)**; **all 14 open carry 0
+  comments / 0 labels**. `list_pull_requests state=all` → **`[]` (no PRs ever)**. All issues authored
+  by `cursor[bot]`.
+- `git rev-parse HEAD` == `origin/main` == `de2e9d5` (run 115). `git rev-list --left-right --count
+  origin/main...HEAD` = `0  0`.
+- `git diff --stat 2e0d7bc..origin/main -- src package.json package-lock.json action.yml jest.config.js
+  tsconfig.json .github scripts docker-compose*.yml` → **empty**. **Product code frozen at `2e0d7bc`.**
+- `src/` tree (22 files incl. `src/__tests__/**`) + 6 `.github/workflows` (`ci.yml`, `test.yml`,
+  `example-usage.yml`, `publish-action.yml`, `publish.yml`, `README.md`) re-listed; `package.json`
+  scripts re-read (`lint` still the `echo 'No linter configured yet'` stub, `:20`).
+
+### Audit (live `npm audit --omit=dev --package-lock-only`)
+- **8 vulnerabilities `{critical:1, high:5, moderate:2}`** — same 8 pkgs as runs 93–115:
+  `simple-git` CRIT (direct, RCE) · `undici`, `@fastify/busboy`, `brace-expansion`, `minimatch`,
+  `picomatch` HIGH · `@actions/github` (direct) MOD, `@actions/http-client` MOD. **All covered by #7**
+  → no new ticket.
+
+### Core promise re-grounded from fresh FULL reads (`select.ts`, `coverage/parser.ts`, `learn.ts`, `diff-analyzer.ts`)
+- **#4** `coverage/parser.ts normalizePath:160-162` = `path.normalize(filePath).replace(/^\.\//, '')`
+  — only strips `./`, never relativizes the absolute Istanbul key (`learn.ts:138` passes it) vs
+  repo-relative git paths (`diff-analyzer.ts normalizePath:229`, applied `getChangedFiles:51`).
+  Identity mismatch: `learn` stores bare `fnCoverage.name` (`learn.ts:133`) + `decl.{start,end}.line`
+  (`:134-135`) while `select` queries ts-morph `Class.method` + whole-body end. Exact `getFunction:126`
+  + file-level `getFunctionsByFilePaths:141` both miss → `impactedTests.length===0` (`select.ts:159`)
+  → `runAllTests()` (`:45/:165/:202`, catch `:197-204`). **`select` always runs the full suite.**
+- **#14** `learn.ts:112` outer loop per test FILE × `:115` inner loop over ALL covered files + `:145-151`
+  links every test in the file to every covered fn (`createLink:151`) = cross product; dead
+  `testBaseName:113`.
+- **#15** `getCurrentRef:101` committed-only (GITHUB_SHA/branch/HEAD) + `diffSummary([baseRef,currentRef]):39`
+  → never diffs the working tree; local uncommitted edits → `changedFiles.length===0` → full fallback
+  (`select.ts:42-47`).
+- **#9** dead `extractFunctionMappings parser.ts:57` (0 callers; learn inlines mapping) + raw
+  `console.error` `diff-analyzer.ts:60,88` + empty catch blocks `diff-analyzer.ts:110,:131,:138,:149`.
+- **#13** `action.ts:51-52` hardcoded `'0'`/`'0'`. **#10** VARCHAR `queries.ts:5-6,16-17,20` +
+  `schema.sql:6-7,16-17,20`; no SSL `postgres-database.ts:12,14`; no `schema_migrations` (5 perf
+  indexes already exist `queries.ts:38-42`==`schema.sql:36-40`). **#16** `cli.ts` no prune/stats.
+  **#17** `setup.ts beforeAll:5` vs `afterAll:15`. **#11** `database.ts:11` hardcodes `PostgresDatabase`.
+
+### Doc staleness (re-verified)
+- `REPO_OVERVIEW.md` §7 calls `parseTestNames` dead, but it **is used** (`learn.ts:69`; def
+  `parser.ts:124`). The genuinely dead fn is `extractFunctionMappings` (`parser.ts:57`, 0 callers).
+- `REPO_OVERVIEW.md` + `AGENTS.md` absent on `main` (#12); README "Project Structure" stale (#12).
+
+### Capability (re-assessed vs current sanctioned tooling)
+No sanctioned issue-write/comment/label tool exists this run: `cursor-github` is read-only GET; Cursor
+Automation Tools exposes only `open_git_pr` + `automation_memory`; the platform marks `gh` **read-only**
+("do NOT use for creating issues"). git push to `main` works (docs only). The gh-create probe was **not
+re-run** (conflicts with the read-only instruction; filing 0 needs no create).
+
+### The real blocker (surfaced again)
+**Zero PRs on this repo, ever; all 14 open issues have 0 comments / 0 labels.** The backlog is not
+unhealthy; it is **un-dispatched**. The core promise (#4) is still broken. Progress needs a maintainer
+(or a token with `issues:write`+`pull_requests:write`) to paste `@cursor please implement this issue.`
++ apply labels, starting with **#4**. Filing a 15th ticket would not help.
+
+### Cap handling
+14 open → 1 slot free; filed 0 (healthy) and left the slot free rather than pad with speculative work.
+Within the ≤15-open cap (user, re-stated run 116: "15 tickets maximum, don't create more if we got
+already open") and the ≤2/run budget.
+
+### Deliverables
+- Overwrote `docs/TICKET_MANAGER_STATE.md` (run-116 snapshot; Top-5 digest held: #4, #14, #5, #15, #7).
+- Appended this entry to `docs/TICKET_MANAGER_LOG.md`; committed on the per-run branch and pushed to
+  `main` via `git push origin HEAD:main`.
+- **Open tickets: 14** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17) — cap 15,
+  **1 slot free**. Queue empty — absent product-code change or a new grounded gap, future runs file 0.
