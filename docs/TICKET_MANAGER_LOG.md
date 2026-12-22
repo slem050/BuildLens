@@ -6746,3 +6746,59 @@ Within the ≤15-open cap (user: "15 tickets maximum, don't create more if we go
   `main` via `git push origin HEAD:main`.
 - **Open tickets: 14** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17) — cap 15,
   **1 slot free**. Queue empty — absent product-code change or a new grounded gap, future runs file 0.
+
+---
+
+## Run 118 — 2026-12-22 (daily cron)
+
+**Outcome: filed 0.** Same posture as runs 109–117. Backlog healthy at 14 open; product still frozen
+at `2e0d7bc`; every grounded finding maps to an existing ticket (#4–#17); `npm audit` unchanged at 8;
+no sanctioned issue-creation/comment/label tool this run; user cap is ≤15 open. Left the 1 free slot
+empty rather than pad with speculative work. Updated the docs and pushed to `main`.
+
+### Always-load context
+- Read `REPO_OVERVIEW.md` + `AGENTS.md` via `git show origin/cursor/setup-dev-environment-894a:…`
+  (setup head `2f4cd23`; both still absent on `main` = **#12** — `git cat-file -e origin/main:…` →
+  file-not-found for each). Re-read `docs/TICKET_MANAGER_STATE.md` first, then this log's tail.
+- Grounded every finding in real files/symbols; REPO_OVERVIEW §7 backlog aligns 1:1 with #4–#17.
+
+### Sync (live)
+- `list_issues state=all` (cursor-github) → **17 total: #1–#3 closed, #4–#17 open (14)**; **all 14 open
+  carry 0 comments / 0 labels**, author `cursor[bot]`. `list_pull_requests state=all` → **`[]` (no PRs
+  ever)**.
+- Branch `cursor/ticket-manager-backlog-grooming-4b4c`; `git rev-parse HEAD` == `origin/main` ==
+  **`5ed20f5`** (run 117). `git rev-list --left-right --count origin/main...HEAD` = `0  0`.
+- `git diff --stat 2e0d7bc..origin/main -- src package.json package-lock.json action.yml jest.config.js
+  tsconfig.json .github scripts docker-compose*.yml src/db/schema.sql` → **empty**. **Product frozen.**
+- README + `package.json` scripts re-read (`lint` still the `echo 'No linter configured yet'` stub, `:20`).
+
+### Audit (live `npm audit --omit=dev --package-lock-only`)
+- **8 vulnerabilities `{critical:1, high:5, moderate:2}`** — same 8 pkgs as runs 93–117: `simple-git`
+  CRIT (direct, RCE) · `undici`, `@fastify/busboy`, `brace-expansion`, `minimatch`, `picomatch` HIGH ·
+  `@actions/github` (direct) MOD, `@actions/http-client` MOD. **All covered by #7** → no new ticket.
+  Node here = **v22.24.0 / npm 10.9.9**; CI pins Node 20 / `postgres:15` (= part of #8).
+
+### Capability (re-assessed vs current sanctioned tooling)
+No sanctioned issue-write/comment/label tool exists this run: `cursor-github` is read-only GET; Cursor
+Automation Tools exposes only `open_git_pr` + `automation_memory`; the platform marks `gh` **read-only**
+("do NOT use for creating issues"). git push to `main` works (docs only). The gh-create probe was **not
+re-run** (conflicts with the read-only instruction; filing 0 needs no create). Step 6 (post `@cursor`
+handoff comment) is likewise unexecutable without a comment tool — and moot, since 0 issues were filed.
+
+### The real blocker (surfaced again)
+**Zero PRs on this repo, ever; all 14 open issues have 0 comments / 0 labels.** The backlog is not
+unhealthy; it is **un-dispatched**. The core promise (#4) is still broken. Progress needs a maintainer
+(or a token with `issues:write`+`pull_requests:write`) to paste `@cursor please implement this issue.`
++ apply labels, starting with **#4**. Filing a 15th ticket would not help.
+
+### Cap handling
+14 open → 1 slot free; filed 0 (healthy) and left the slot free rather than pad with speculative work.
+Within the ≤15-open cap (user: "15 tickets maximum, don't create more if we got already open") and the
+≤2/run budget.
+
+### Deliverables
+- Overwrote `docs/TICKET_MANAGER_STATE.md` (run-118 snapshot; Top-5 digest held: #4, #14, #5, #15, #7).
+- Appended this entry to `docs/TICKET_MANAGER_LOG.md`; committed on the per-run branch and pushed to
+  `main` via `git push origin HEAD:main`.
+- **Open tickets: 14** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17) — cap 15,
+  **1 slot free**. Queue empty — absent product-code change or a new grounded gap, future runs file 0.
