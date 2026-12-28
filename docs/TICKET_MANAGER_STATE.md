@@ -6,22 +6,20 @@
 > `git show origin/cursor/setup-dev-environment-894a:REPO_OVERVIEW.md` and `…:AGENTS.md`. This file
 > is a concise snapshot, **overwritten every run** and pushed to `main` (per maintainer instruction).
 
-**Last run:** 119 — 2026-12-27 (daily cron) · **Filed:** 0 · **Backlog:** 14 / 15 open (1 slot free)
+**Last run:** 120 — 2026-12-28 (daily cron) · **Filed:** 0 · **Backlog:** 14 / 15 open (1 slot free)
 
-## Headline (run 119)
+## Headline (run 120)
 **Filed 0 — backlog healthy, product frozen, no net-new grounded gap, and no sanctioned
-issue-creation tool this run.** Identical posture to runs 109–118. No product-code change since run
-108 (`git diff --stat 2e0d7bc..origin/main -- <product paths>` is **empty**; HEAD == `origin/main` ==
-`ceaaabd` [run 118 docs]; **no PRs ever** — `list_pull_requests state=all` → `[]`). Re-synced live:
-`REPO_OVERVIEW.md` + `AGENTS.md` (via setup branch) + README + `package.json` scripts +
-`list_issues state=all` + `list_pull_requests state=all` (cursor-github) + last 15 commits + a live
-`npm audit`. Every finding maps to an existing ticket (#4–#17). `npm audit` **still 8**
-`{crit:1, high:5, mod:2}` — same packages as runs 93–119, all under #7. The 1 free slot is left empty
-on purpose (quality over volume, per the user's ≤15 cap).
-
-> **Gap note (run 119):** `main` last moved on 2026-12-22 (run 118). Nothing landed in the 5 days
-> since, so the daily cron looks paused or non-committing between runs 118 and 119. State is otherwise
-> byte-identical.
+issue-creation tool this run.** Identical posture to runs 109–119. No product-code change since run
+108 (`git diff --stat 2e0d7bc..HEAD -- <product paths>` is **empty**; HEAD == `origin/main` ==
+`9d0221c` [run 119 docs]; **no PRs ever** — `gh pr list` / `list_pull_requests state=all` → none).
+Re-synced live: `REPO_OVERVIEW.md` + `AGENTS.md` (via setup branch) + README + `package.json` scripts
++ full `src/` tree + `.github/workflows` + `gh issue list` / `cursor-github list_issues` +
+`list_pull_requests` + last 15 commits + a live `npm audit` + FRESH FULL reads of `select.ts`,
+`coverage/parser.ts`, `commands/learn.ts`. Every finding maps to an existing ticket (#4–#17).
+`npm audit` **still 8** `{crit:1, high:5, mod:2}` — same packages as runs 93–120, all under #7. The 1
+free slot is left empty on purpose (quality over volume, per the user's ≤15 cap). 1-day cadence
+restored (run 119 was 2026-12-27).
 
 ## ⚠️ The real blocker is dispatch/implementation, not ticket creation
 **No ticket has ever been implemented: there are no PRs on this repo, ever, and all 14 open issues
@@ -32,28 +30,27 @@ issue.` + apply labels** on the top tickets (starting with **#4**) so an enginee
 up and opens PRs. A body-only `@cursor` mention does not auto-dispatch. #15/#16/#17 already carry the
 embedded handoff text in their bodies.
 
-## Hard constraints (user, re-stated run 119)
+## Hard constraints (user, re-stated run 120)
 - **≤ 15 OPEN issues total** — "make sure we got 15 tickets maximum, don't create more if we got
-  already open." 14 open → **1 free**. File 0 unless a genuinely high-leverage new gap appears.
+  already open." 14 open → **1 free**. Upper bound, not a floor: file 0 unless a genuinely
+  high-leverage new gap appears (no padding to 15).
 - **≤ 2 new work issues/run**; skip if healthy (no busywork).
 - **Issues only** — never open PRs or change product code. The one allowed write is this docs
   progress log/snapshot under `docs/`, committed and **pushed to `main` every run**, and **read at
-  the start of every run** (explicit maintainer instruction, re-confirmed run 119).
+  the start of every run** (explicit maintainer instruction, re-confirmed run 120).
 
-## ⚠️ Capability (re-assessed run 119 vs current sanctioned tooling)
+## ⚠️ Capability (re-assessed run 120 vs current sanctioned tooling)
 No sanctioned GitHub issue-write / comment / label tool is available to this run:
 | Surface | Tools | Can it write issues? |
 |---|---|---|
 | `cursor-github` MCP | all `GET` (list/get/search) | **No — read-only** |
 | Cursor Automation Tools MCP | `open_git_pr`, `automation_memory` | **No issue/comment/label tool** (PR + memory only) |
-| `gh` CLI | authenticated | Platform marks it **READ-ONLY** this run ("do NOT use for creating issues") |
+| `gh` CLI | authenticated (`ghs_…`) | Platform marks it **READ-ONLY** this run ("do NOT use for creating issues") |
 | git push | agent credential | **Yes — docs → `main`** (every run) |
 
-A catalog-wide tool search this run (`create.*(issue|comment)` / `add_comment` / `create_issue`)
-returned only read / subscribe / local-task tools — none can create a GitHub issue or comment. The
-`gh api POST /issues` create-probe (which returned 422 = "works" in run 110) was **not re-run** because
-the platform instruction marks `gh` read-only and filing 0 needs no create. Moot regardless — there is
-no new grounded gap to file and the backlog is at the cap-minus-one.
+The `gh api POST /issues` create-probe (which historically returned 422 = "works" in runs 107/108/110)
+was **not re-run** because the platform instruction marks `gh` read-only and filing 0 needs no create.
+Moot regardless — there is no new grounded gap to file and the backlog is at the cap-minus-one.
 
 ## 🔝 Top 5 priorities (digest — highest leverage first; correctness → roadmap → hygiene)
 1. **#4** (P0/bug) — Fix path & function-identity mismatch so `select` matches stored functions
@@ -108,36 +105,36 @@ Other grounded-but-not-filed observations (evidence for existing tickets or deli
   over stub `lint = "echo 'No linter configured yet'"` (`package.json:20`) = double no-op gate. Both
   pin `codecov/codecov-action@v3`; `.gitignore` excludes `dist/` while `example-usage.yml` consumes
   `slem050/BuildLens@v1` (no committed bundle, no `v1` tag) → all under #8.
-- **#9** — `coverage/parser.ts extractFunctionMappings:57` has **0 callers** (dead; `learn.ts` inlines
-  mapping at `:112-155`); raw `console.error` at `diff-analyzer.ts:60,88` + empty catch blocks
-  (`diff-analyzer.ts:111,:131,:138,:149`) swallow errors; `learn.ts testBaseName:113` computed-but-unused.
-  (REPO_OVERVIEW §7 also calls `parseTestNames` dead — it IS used at `learn.ts:69`; def `parser.ts:124`.)
+- **#9** — `coverage/parser.ts extractFunctionMappings:57` has **0 callers** (dead; grep-confirmed run
+  120); raw `console.error` at `diff-analyzer.ts:60,88` + empty catch blocks swallow errors;
+  `learn.ts testBaseName:113` computed-but-unused. (REPO_OVERVIEW §7 also calls `parseTestNames` dead —
+  it IS used at `learn.ts:69`; def `parser.ts:124`.)
 - **#10** — SQL fully parameterized/centralized and the **5 perf indexes already exist**
   (`queries.ts:38-42` == `schema.sql:36-40`); only VARCHAR→TEXT (`queries.ts:5-6,16-17,20`;
   `schema.sql:6-7,16-17,20`), no SSL (`postgres-database.ts:12,14`), no `schema_migrations` remain →
   all already in #10. **No "missing index" ticket.**
-- **#7 (run 119)** — `simple-git` now lists extra RCE/option-parsing-bypass advisories, but the fix
+- **#7 (run 120)** — `simple-git` lists additional RCE/option-parsing-bypass advisories, but the fix
   (bump the package) is unchanged and already #7's headline → no new ticket.
 - **Roadmap (README:250-259) not yet ticketed** — per-test-case coverage, confidence scoring, UI
   dashboard, ML-ranking, language-agnostic, coverage history, test grouping, **SQLite local mode**
   (SQLite = #11). **Deliberately NOT filed** — Phase 2+ and premature while the core promise
   (#4/#14/#15) is still broken; filing now = inverted priority / busywork.
 
-## Product & audit state (re-verified live run 119)
+## Product & audit state (re-verified live run 120)
 - Product code **frozen at `2e0d7bc`** ("adding new publish to marketplace") — empty
-  `git diff --stat 2e0d7bc..origin/main` vs `src`/`package.json`/`package-lock.json`/`action.yml`/
+  `git diff --stat 2e0d7bc..HEAD` vs `src`/`package.json`/`package-lock.json`/`action.yml`/
   `jest.config.js`/`tsconfig.json`/`.github`/`scripts`/`docker-compose*.yml`/`schema.sql`. HEAD ==
-  `origin/main` == `ceaaabd` (run 118). `git rev-list --left-right --count origin/main...HEAD` = `0 0`.
+  `origin/main` == `9d0221c` (run 119). `git rev-list --left-right --count origin/main...HEAD` = `0 0`.
   No PRs ever.
 - `npm audit --omit=dev --package-lock-only` = **8 vuln pkgs** `{crit:1, high:5, mod:2}` (same count as
-  runs 93–119): `simple-git` CRIT (direct, RCE) · `undici`, `@fastify/busboy`, `brace-expansion`,
+  runs 93–120): `simple-git` CRIT (direct, RCE) · `undici`, `@fastify/busboy`, `brace-expansion`,
   `minimatch`, `picomatch` HIGH · `@actions/github` (direct) MOD, `@actions/http-client` MOD. **All
   covered by #7.**
 - `engines` undefined + no `.nvmrc`; CI tests only Node 20 / `postgres:15`; cron VM runs Node
   **v22.24.0** / npm 10.9.9 (= part of #8). `lint` is still the stub `echo 'No linter configured yet'`
   (#8/#9).
 
-## Known doc staleness (re-verified run 119)
+## Known doc staleness (re-verified run 120)
 - `REPO_OVERVIEW.md` + `AGENTS.md` exist only on `origin/cursor/setup-dev-environment-894a`,
   **not on `main`** (`git cat-file -e origin/main:…` → file-not-found for each) = unmerged **#12** —
   the always-load-context step has no file to read on `main`.
@@ -148,14 +145,14 @@ Other grounded-but-not-filed observations (evidence for existing tickets or deli
   `db/schema.sql`-only layout, missing `db/interface.ts`, `db/postgres-database.ts`, `db/queries.ts`,
   `action.ts`, `index.ts`, `src/__tests__/**` → folds into #12.
 
-## Core-promise grounding (code frozen `2e0d7bc`; anchors re-confirmed run 119 by grep)
+## Core-promise grounding (code frozen `2e0d7bc`; anchors re-confirmed run 120 by fresh full reads)
 - `select.ts` — `execute(): Promise<void>:29`; fallback-to-all `runAllTests()` `:45/:165/:202` (def
-  `:208`); `impactedTests.length === 0` guard `:159`. Root cause: `coverage/parser.ts normalizePath:160`
-  only strips `./` → never relativizes absolute Istanbul paths (stored `:89`, passed `learn.ts:138/147`)
-  vs git-relative query paths (`diff-analyzer.ts normalizePath:229` + `getChangedFiles:51`). Compounded
-  by name identity: `learn` stores bare Istanbul `fnCoverage.name` (`learn.ts:133`) while `select`
-  queries ts-morph `Class.method` names (`function-parser.ts extractMethodInfo:128`), and stores
-  `decl.end.line` vs queries whole-body end → `getFunction` + `getFunctionsByFilePaths` both miss →
+  `:208`); `impactedTests.length === 0` guard `:159`. Root cause: `coverage/parser.ts normalizePath:160-163`
+  only strips `./` → never relativizes absolute Istanbul paths (stored key passed `learn.ts:138`) vs
+  git-relative query paths (`diff-analyzer.ts normalizePath:229` + `getChangedFiles:51`). Compounded by
+  name identity: `learn` stores bare Istanbul `fnCoverage.name` (`learn.ts:133`) while `select` queries
+  ts-morph `Class.method` names (`function-parser.ts:128`), and stores `decl` span (`learn.ts:134-135`)
+  vs queries whole-body span → `getFunction:126` + `getFunctionsByFilePaths:141` both miss →
   `impactedTests==0` → full fallback (= **#4**).
 - `#14` cross-product `learn.ts:112-153` (outer loop per test FILE `:112`, inner loop over ALL covered
   files `:115`, per-test `:145`) + `createLink:151` + dead `testBaseName:113`. `#15` working-tree gap
