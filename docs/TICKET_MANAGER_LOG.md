@@ -7020,3 +7020,89 @@ Within the ≤15-open cap (user: "15 tickets maximum, don't create more if we go
   `main` via `git push origin HEAD:main`.
 - **Open tickets: 14** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17) — cap 15,
   **1 slot free**. Queue empty — absent product-code change or a new grounded gap, future runs file 0.
+
+---
+
+## Run 122 — 2026-12-30 (daily cron) · Filed 0 · Backlog 14/15 open (1 free)
+
+**Posture:** identical to runs 109–121 — filed 0 because the backlog is healthy, product code is
+frozen, every grounded finding maps to an existing ticket (#4–#17), and there is no sanctioned
+issue-creation tool this run. Left the 1 free slot empty (no padding).
+
+### Live sync
+- HEAD == `origin/main` == **c21b63c** (run 121 docs). `git rev-list --left-right --count
+  origin/main...HEAD` = `0 0`. Product code frozen at **2e0d7bc** — empty `git diff --stat
+  2e0d7bc..HEAD` vs `src`/`package.json`/`package-lock.json`/`action.yml`/`jest.config.js`/
+  `tsconfig.json`/`.github`/`scripts`/`docker-compose*.yml`.
+- **No PRs ever** (`gh pr list --state all` → `[]`).
+- Issues: **14 open** (#4,5,6,7,8,9,10,11,12,13,14,15,16,17), **3 closed** (#1,2,3). All open issues
+  authored by `app/cursor`, **0 comments / 0 labels**.
+- Grounded this run by **FRESH FULL reads** of the core path: `select.ts`, `coverage/parser.ts`,
+  `commands/learn.ts`, `git/diff-analyzer.ts`; plus `REPO_OVERVIEW.md` + `AGENTS.md` (setup branch) +
+  README + `package.json` + last 15 commits + live `npm audit`.
+
+### Core-promise re-trace (confirms #4 full-fallback end-to-end)
+- `learn` stores the Istanbul coverage key through `normalizePath` (`coverage/parser.ts:160-163`, strips
+  only `./`, never relativizes) → **absolute** path (`learn.ts:138`), **bare** `fnCoverage.name`
+  (`learn.ts:133`), **decl-line** span (`learn.ts:134-135`).
+- `select` never touches the coverage parser — it derives changed functions from ts-morph
+  (`function-parser`) over the working-tree file: **relative** path (`diff-analyzer.ts normalizePath:229`),
+  `Class.method` name (`function-parser.ts:124-128`), **whole-body** span (`:129-130`).
+- `GET_FUNCTION` (exact 4-tuple, `select.ts:126`) + file-only fallback `getFunctionsByFilePaths`
+  (`select.ts:140-146`, exact path) **both miss** → `functionIds=[]` → `getTestsForFunctions([])` →
+  `impactedTests==0` (`select.ts:159`) → `runAllTests()` (`:165`); catch-all fallback `:199-202`. **Verified.**
+- `#14` cross-product intact: `learn.ts:112` (per test file) × `:115` (ALL covered files in the aggregate
+  run) × `:145-151` (`createLink` for every test in the file) → every test ↔ every covered function; dead
+  `testBaseName:113`. `#15` working-tree gap `getCurrentRef:101` (committed refs only) + `diffSummary:39`.
+
+### Audit (live `npm audit --omit=dev --package-lock-only`)
+- **8 vulnerabilities `{critical:1, high:5, moderate:2}`** — same 8 pkgs as runs 93–121: `simple-git`
+  (direct, CRIT RCE — still enumerates several option-parsing-bypass advisories; same fix = bump),
+  `undici`/`@fastify/busboy`/`brace-expansion`/`minimatch`/`picomatch` HIGH, `@actions/github` (direct) +
+  `@actions/http-client` MOD. All covered by **#7** → no new ticket.
+- Cron VM Node now **v24.24.0 / npm 10.9.9** (was v22.24.0 runs 114–121). CI pins Node 20 / `postgres:15`,
+  no `engines`/`.nvmrc` → the unpinned-runtime drift that **#8** warns about is now visibly moving
+  run-to-run. Still part of #8, not a new ticket.
+
+### Doc staleness (per task: note REPO_OVERVIEW drift)
+- `REPO_OVERVIEW.md` + `AGENTS.md` still exist **only** on `origin/cursor/setup-dev-environment-894a`
+  (head `2f4cd23`), absent on `main` (`git cat-file -e origin/main:…` → not found) = unmerged **#12**.
+- `REPO_OVERVIEW.md` §7 lists `coverage/parser.ts#parseTestNames` as dead, but it **is** used
+  (`learn.ts:69`; def `parser.ts:124`); only `extractFunctionMappings` (`parser.ts:57`, 0 callers) is truly
+  dead → fold §7 correction into #12, dead code into #9. No new ticket.
+- README "Project Structure" still omits `db/interface.ts`, `db/postgres-database.ts`, `db/queries.ts`,
+  `action.ts`, `index.ts`, `src/__tests__/**` → folds into #12.
+
+### Capability (re-assessed vs current sanctioned tooling)
+No sanctioned issue-write/comment/label tool this run: `cursor-github` is read-only GET; `GetDynamicTools`
+on the Cursor Automation Tools namespace returned exactly `open_git_pr` + `automation_memory` (no
+create/comment/label tool); the platform system prompt marks `gh` **read-only** ("do NOT use `gh` for
+write operations like creating PRs or issues"). git push to `main` works (docs only). gh-create probe
+**not run** (platform forbids + filing 0 needs no create). Step 6 (`@cursor` handoff comment) is therefore
+unexecutable this run — and moot, since 0 issues filed and the task forbids commenting on
+pre-existing/already-assigned issues.
+
+### The real blocker (unchanged)
+Zero PRs on this repo, ever; all 14 open issues have 0 comments / 0 labels → the backlog is
+**un-dispatched**, not unhealthy. The core promise (#4) is still broken. Progress needs a maintainer (or a
+token with `issues:write`+`pull_requests:write`) to paste `@cursor please implement this issue.` + apply
+labels, starting with **#4**. #15/#16/#17 already carry the handoff text in-body.
+
+### Observations (infra, non-ticket)
+- Per `AGENTS.md` this VM has native PostgreSQL 16 on 5433 (no Docker), so a live DB-backed `learn→select`
+  E2E repro of #4/#14 is runnable here, but needs `npm ci` + `tsc` + a full Jest `learn` cycle = not cheap
+  and decision-irrelevant this run (file 0; #4 already filed with an airtight static trace). Deferred.
+- ~96 stale `origin/cursor/buildlens-issue-backlog-*` remote branches (99 remote refs total). Cosmetic
+  clutter from the per-run branch model; not a product issue, not filed. A maintainer could prune.
+
+### Cap handling
+14 open → 1 slot free; filed 0 (healthy) and left the slot free rather than pad with speculative work.
+Within the ≤15-open cap (user: "15 tickets maximum, don't create more if we got already open") and the
+≤2/run budget.
+
+### Deliverables
+- Overwrote `docs/TICKET_MANAGER_STATE.md` (run-122 snapshot; Top-5 digest held: #4, #14, #5, #15, #7).
+- Appended this entry to `docs/TICKET_MANAGER_LOG.md`; committed on the per-run branch
+  (`cursor/issue-backlog-management-e652`) and pushed to `main` via `git push origin HEAD:main`.
+- **Open tickets: 14** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17) — cap 15,
+  **1 slot free**. Queue empty — absent product-code change or a new grounded gap, future runs file 0.
