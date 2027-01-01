@@ -7171,3 +7171,71 @@ promise) still broken. Needs a maintainer (or a `issues:write`+`pull_requests:wr
   to `main` via `git push origin HEAD:main`.
 - **Open tickets: 14** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17) — cap 15,
   **1 slot free**. Queue empty — absent product-code change or a new grounded gap, future runs file 0.
+
+## Run 124 — 2027-01-01 (daily cron) — FILED 0 (backlog healthy 14/15, 1 free)
+
+**Posture:** identical to runs 109–123 — filed 0; backlog healthy; product frozen; no net-new grounded
+gap; no sanctioned issue-creation tool. HEAD == `origin/main` == `2b2ac7a` (run 123 docs);
+`git rev-list --left-right --count origin/main...HEAD` = `0 0`; no new commits/PRs/issues since run 123.
+
+### Context load (every-run ritual)
+- `REPO_OVERVIEW.md` + `AGENTS.md` not on `main` → read via `git show origin/cursor/setup-dev-environment-894a:…`
+  (still unmerged = **#12**; setup branch head `2f4cd23`). Read `docs/TICKET_MANAGER_STATE.md` first + LOG
+  tail + automation memory `MEMORIES.md`. Re-synced README, full `src/` tree (glob), `package.json`,
+  5 `.github/workflows`, `gh issue list` (open+closed) + PRs, last 15 commits.
+
+### Sync / freeze
+- `git diff --stat 2e0d7bc..HEAD -- src package.json package-lock.json action.yml jest.config.js
+  tsconfig.json .github scripts docker-compose*.yml` = **empty**. Product frozen at `2e0d7bc` since run 108.
+- Issues: **14 open** (#4–#17), **0 comments / 0 labels on every one** (`gh issue list --json comments,labels`).
+  Closed #1–#3. **PRs: none** (`gh pr list --state all` empty).
+
+### Core-promise re-trace (FRESH reads: select.ts, coverage/parser.ts, learn.ts, diff-analyzer.ts)
+- **#4 full-fallback verified end-to-end.** `learn` stores the normalized-but-still-absolute Istanbul
+  path (`coverage/parser.ts normalizePath:160-163` strips only `./`, never relativizes → used at
+  `learn.ts:138`), bare `fnCoverage.name` (`learn.ts:133`), decl span (`learn.ts:134-135`). `select`
+  queries git-relative path (`diff-analyzer.ts normalizePath:229-230`), ts-morph `Class.method`, whole-body
+  span → `getFunction` exact 4-tuple (`GET_FUNCTION queries.ts:67-70`, via `select.ts:126`) +
+  `getFunctionsByFilePaths` exact `= ANY($1::text[])` (`GET_FUNCTIONS_BY_FILE_PATHS queries.ts:76-78`, via
+  `select.ts:141`) **both miss** → `functionIds=[]` → `getTestsForFunctions([])` → `impactedTests==0`
+  (`select.ts:159`) → `runAllTests()` (`select.ts:165`); catch path also falls back (`:202`).
+- **#14** cross-product confirmed: `learn.ts:112` (outer, per test FILE) × `:115` (inner, ALL covered
+  files) → `createLink:151` links every test in a file to every covered function; dead `testBaseName:113`.
+- **#15** `diff-analyzer.ts getCurrentRef:101` resolves only committed refs (`GITHUB_SHA`/branch/HEAD) —
+  never the working tree.
+- **#9 dead code** re-confirmed live: `extractFunctionMappings` (`coverage/parser.ts:57`) has **0 callers**
+  in `src/` (grep returns only its own definition); `parseTestNames:124` IS used (`learn.ts:69`).
+
+### Audit dimensions (all map to existing tickets)
+- **Deps/#7**: `npm audit --omit=dev --package-lock-only` = **8** `{crit:1, high:5, mod:2}` — `simple-git`
+  CRIT (RCE), undici/@fastify/busboy/brace-expansion/minimatch/picomatch HIGH, `@actions/github` +
+  `@actions/http-client` MOD. Same 8 pkgs as runs 93–123. All under #7.
+- **Runtime/#8**: no `engines`/`.nvmrc`; `lint` = `echo 'No linter configured yet'` (`package.json:20`);
+  CI pins Node 20/`postgres:15`; cron VM Node **v24.24.0** / npm 10.9.9 → unpinned drift (#8).
+- **DB/#10**: `VARCHAR(1000)/(500)/(40)` cols (`queries.ts:5-6,16-17,20`); 5 indexes exist (`:38-42`);
+  SQL parameterized/centralized in `SqlQueries`. Only TEXT/SSL/migrations remain → #10.
+- **Docs/#12**: `REPO_OVERVIEW.md`+`AGENTS.md` absent on `main`, present on setup branch; README
+  "Project Structure" stale; §7 calls `parseTestNames` dead but it's used (`learn.ts:69`), only
+  `extractFunctionMappings:57` dead (fold into #9/#12).
+
+### Capability (re-assessed)
+No sanctioned issue-write/comment/label tool: `GetDynamicTools` on Cursor Automation Tools = exactly
+`open_git_pr` + `automation_memory`; catalog-wide `issue|comment|label` search → only `cursor-github`
+GET + `subscribe_*`; platform marks `gh` read-only. git push to `main` works (docs only). Step 6
+(`@cursor` handoff comment) unexecutable + moot (0 filed; task forbids commenting on existing issues).
+
+### The real blocker (unchanged)
+0 PRs ever + 0 comments/0 labels on all 14 → backlog is **un-dispatched**, not unhealthy. #4 (core
+promise) still broken. Needs a maintainer (or a `issues:write`+`pull_requests:write` token) to paste
+`@cursor please implement this issue.` + labels, starting **#4**. #15/#16/#17 carry in-body handoff.
+
+### Cap handling
+14 open → 1 free; filed 0 (healthy) rather than pad with speculative work. Within ≤15-open cap and
+≤2/run budget. 15 is an upper bound, not a floor.
+
+### Deliverables
+- Overwrote `docs/TICKET_MANAGER_STATE.md` (run-124 snapshot; Top-5 digest held: #4, #14, #5, #15, #7).
+- Appended this entry; committed on per-run branch `cursor/backlog-management-and-ticket-workflow-d7ad`
+  and pushed to `main` via `git push origin HEAD:main`.
+- **Open tickets: 14** (#4, #5, #6 tracking, #7, #8, #9, #10, #11, #12, #13, #14, #15, #16, #17) — cap 15,
+  **1 slot free**. Queue empty — absent product-code change or a new grounded gap, future runs file 0.
